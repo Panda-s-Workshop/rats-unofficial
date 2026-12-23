@@ -40,6 +40,7 @@ Nothing was removed or stubbed out.
 |---|---|---|
 | Party hat and Ratlantean Automaton head in a dispenser | They need the `equippable` component now | The dispenser puts them on the player or mob in front of it. The 26.3 port registered this too, but it always failed |
 | Gilded rat flute | Its repair tag `rats:repairs/gilded_rat_flute` did not exist, which 26.4 refuses to load | The tag exists, with tangled rat tails as the comment in the code asks, so the flute can be repaired with them |
+| Mob filter screen | Drawing a preview mob that has no entity id crashes the game, in 26.3 as well | Preview mobs get an id of their own, so opening the filter no longer crashes |
 
 ## Checks
 

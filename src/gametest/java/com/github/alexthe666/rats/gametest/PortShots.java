@@ -20,12 +20,16 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.DevUtil;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.Item;
@@ -37,6 +41,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -57,9 +64,13 @@ public final class PortShots {
 	}
 
 	private static final List<Shot> SHOTS = new ArrayList<>();
+	/** Gives up after this long, so a stuck run can't keep the window open. */
+	private static final long TIME_LIMIT_MS = 5 * 60 * 1000;
+	private static long started;
 	private static int ticks = -1;
 	private static int wait;
 	private static int index;
+	private static int resumeAt;
 
 	private PortShots() {
 	}
@@ -71,9 +82,20 @@ public final class PortShots {
 		}
 		Minecraft minecraft = Minecraft.getInstance();
 		minecraft.options.pauseOnLostFocus = false;
+		if (started == 0) {
+			started = System.currentTimeMillis();
+		}
+		if (System.currentTimeMillis() - started > TIME_LIMIT_MS) {
+			Screen stuck = minecraft.gui.screen();
+			RatsMod.LOGGER.error("[portshots] gave up after shot {} of {}, screen={}", index, SHOTS.size(), stuck == null ? "none" : stuck.getClass().getName());
+			minecraft.stop();
+			return;
+		}
 		if (minecraft.player == null || minecraft.level == null || minecraft.getSingleplayerServer() == null) {
 			return;
 		}
+		// checks that only throw in a development environment would end the run on things that work for players
+		DevUtil.IS_RUNNING_IN_IDE = false;
 		ticks++;
 		if (ticks == 40) {
 			setUp(minecraft);
@@ -85,7 +107,11 @@ public final class PortShots {
 			wait--;
 			// client-only screens open halfway, once the server's part has arrived
 			if (index > 0 && wait == SHOTS.get(index - 1).delay() / 2) {
-				SHOTS.get(index - 1).client().accept(minecraft);
+				try {
+					SHOTS.get(index - 1).client().accept(minecraft);
+				} catch (RuntimeException e) {
+					RatsMod.LOGGER.error("[portshots] client step failed", e);
+				}
 			}
 			return;
 		}
@@ -105,13 +131,43 @@ public final class PortShots {
 			minecraft.stop();
 			return;
 		}
+		if (index == 1 && resumeAt > 1) {
+			RatsMod.LOGGER.warn("[portshots] resuming after a crash on {}", resumeAt <= SHOTS.size() ? SHOTS.get(resumeAt - 1).name() : "the last shot");
+			index = resumeAt;
+			if (index >= SHOTS.size()) {
+				RatsMod.LOGGER.info("[portshots] done, {} shots", SHOTS.size());
+				minecraft.stop();
+				return;
+			}
+		}
 		Shot shot = SHOTS.get(index++);
+		remember(minecraft, index);
 		onServer(minecraft, shot.server());
 		wait = shot.delay();
 	}
 
+	/** The shot being taken is kept on disk, so the next start goes on behind one that crashed the client. */
+	private static void remember(Minecraft minecraft, int shot) {
+		try {
+			Files.writeString(minecraft.gameDirectory.toPath().resolve("portshots-progress.txt"), Integer.toString(shot));
+		} catch (IOException e) {
+			RatsMod.LOGGER.error("[portshots] can't save the progress", e);
+		}
+	}
+
+	private static int remembered(Minecraft minecraft) {
+		Path file = minecraft.gameDirectory.toPath().resolve("portshots-progress.txt");
+		try {
+			return Files.exists(file) ? Integer.parseInt(Files.readString(file).trim()) : 0;
+		} catch (IOException e) {
+			return 0;
+		}
+	}
+
 	private static void setUp(Minecraft minecraft) {
+		resumeAt = remembered(minecraft);
 		new File(minecraft.gameDirectory, "screenshots/port").mkdirs();
+		toggleHud(minecraft, false);
 		minecraft.options.setCameraType(CameraType.FIRST_PERSON);
 		onServer(minecraft, player -> {
 			for (String command : List.of("time set noon", "weather clear", "gamerule spawn_mobs false", "gamemode spectator @a", "tp @a 0.5 101.5 2.0 180 10")) {
@@ -119,15 +175,21 @@ public final class PortShots {
 			}
 		});
 		add("stage", 40, player -> {
-			for (String command : List.of("fill -24 99 -40 24 99 6 minecraft:smooth_stone", "fill -24 100 -40 24 106 6 minecraft:air", "kill @e[type=!player]")) {
+			for (String command : List.of("fill -24 99 -40 24 99 6 minecraft:smooth_stone", "fill -24 100 -40 24 106 6 minecraft:air")) {
 				run(player, command);
 			}
+			clear(player);
 		});
-		entities();
-		blocks();
+		// what doesn't draw every entity comes first: a renderer that crashes ends the run
 		items();
 		screens();
-		add("hud_plague", 20, player -> run(player, "effect give @a rats:plague 60 0"));
+		blocks();
+		SHOTS.add(new Shot("hud_plague", 20, player -> {
+			clear(player);
+			run(player, "gamemode survival @a");
+			run(player, "tp @a 0.5 100 2.0 180 10");
+			run(player, "effect give @a rats:plague 60 0");
+		}, client -> toggleHud(client, true)));
 		add("shader_synesthesia", 60, player -> {
 			run(player, "effect clear @a");
 			run(player, "effect give @a rats:synesthesia 60 0");
@@ -137,6 +199,22 @@ public final class PortShots {
 			run(player, "gamemode spectator @a");
 			run(player, "execute in rats:ratlantis run tp @a 40 100 100 180 25");
 		});
+		SHOTS.add(new Shot("back", 100, player -> run(player, "execute in minecraft:overworld run tp @a 0.5 101.5 2.0 180 10"), client -> toggleHud(client, false)));
+		hats();
+		entities();
+	}
+
+	private static void toggleHud(Minecraft minecraft, boolean shown) {
+		if (minecraft.gui.hud.isHidden() == shown) {
+			minecraft.gui.hud.toggle();
+		}
+	}
+
+	/** Removes everything at once, without death animations in the next shot. */
+	private static void clear(ServerPlayer player) {
+		List<Entity> entities = new ArrayList<>();
+		((ServerLevel) player.level()).getAllEntities().forEach(entities::add);
+		entities.stream().filter(entity -> !(entity instanceof ServerPlayer)).forEach(Entity::discard);
 	}
 
 	private static void entities() {
@@ -146,7 +224,7 @@ public final class PortShots {
 				continue;
 			}
 			add("entity_" + id.getPath(), 10, player -> {
-				run(player, "kill @e[type=!player]");
+				clear(player);
 				ServerLevel level = (ServerLevel) player.level();
 				Entity entity = type.create(level, EntitySpawnReason.COMMAND);
 				if (entity == null) {
@@ -172,12 +250,42 @@ public final class PortShots {
 		}
 	}
 
+	private static void hats() {
+		hat("rat", 0.35, player -> spawnRat(player));
+		hat("baby_rat", 0.2, player -> {
+			TamedRat rat = spawnRat(player);
+			rat.setAge(-24000);
+			return rat;
+		});
+		hat("zombie", 1.7, player -> spawn(player, EntityTypes.ZOMBIE));
+		hat("armor_stand", 1.7, player -> spawn(player, EntityTypes.ARMOR_STAND));
+	}
+
+	private static void hat(String name, double head, Function<ServerPlayer, LivingEntity> wearer) {
+		add("hat_" + name, 12, player -> {
+			clear(player);
+			wearer.apply(player).setItemSlot(EquipmentSlot.HEAD, new ItemStack(RatsItemRegistry.PARTY_HAT.get()));
+			look(player, 1.3, 100 + head + 0.3, -3.2, 0.5, 100 + head, -4.5);
+		});
+	}
+
+	private static LivingEntity spawn(ServerPlayer player, EntityType<? extends LivingEntity> type) {
+		LivingEntity entity = type.create((ServerLevel) player.level(), EntitySpawnReason.COMMAND);
+		if (entity instanceof Mob mob) {
+			mob.setNoAi(true);
+		}
+		entity.snapTo(0.5, 100, -4.5, 0, 0);
+		player.level().addFreshEntity(entity);
+		return entity;
+	}
+
 	private static void blocks() {
 		List<Block> blocks = BuiltInRegistries.BLOCK.stream().filter(block -> BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(RatsMod.MODID)).toList();
 		for (int page = 0; page * 40 < blocks.size(); page++) {
 			List<Block> shown = blocks.subList(page * 40, Math.min(blocks.size(), page * 40 + 40));
 			add("blocks_" + page, 20, player -> {
-				run(player, "kill @e[type=!player]");
+				clear(player);
+				run(player, "gamemode spectator @a");
 				run(player, "fill -24 100 -40 24 106 6 minecraft:air");
 				for (int i = 0; i < shown.size(); i++) {
 					player.level().setBlock(new BlockPos(i % 10 * 2 - 9, 100, -8 + i / 10 * 2), shown.get(i).defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
@@ -206,6 +314,7 @@ public final class PortShots {
 	private static void screens() {
 		add("screen_rat", 16, player -> {
 			run(player, "gamemode creative @a");
+			clear(player);
 			TamedRat rat = spawnRat(player);
 			rat.tame(player);
 			rat.openGUI(player);
@@ -246,6 +355,7 @@ public final class PortShots {
 
 	private static void block(String name, Block block) {
 		add("screen_" + name, 16, player -> {
+			clear(player);
 			player.level().setBlockAndUpdate(STAGE, block.defaultBlockState());
 			if (player.level().getBlockEntity(STAGE) instanceof net.minecraft.world.MenuProvider provider) {
 				player.openMenu(provider);
