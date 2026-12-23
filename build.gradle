@@ -79,6 +79,16 @@ neoForge {
             systemProperty 'rats.hatshots.tag', project.findProperty('hatShotsTag') ?: ''
         }
 
+        // screenshots every entity, block, item and screen into run/portshots/screenshots/port and quits
+        // (gametest/PortShots). Also plays a copy of the GameTest world.
+        portShots {
+            client()
+            sourceSet = sourceSets.gametest
+            gameDirectory = project.file('run/portshots')
+            programArguments.addAll('--quickPlaySingleplayer', 'hatshots', '--width', '1280', '--height', '800')
+            systemProperty 'rats.portshots', 'true'
+        }
+
         data {
             data()
             programArguments.addAll(
@@ -106,6 +116,13 @@ def prepareHatShotsWorld = tasks.register('prepareHatShotsWorld', Sync) {
     exclude 'session.lock'
 }
 tasks.matching { it.name == 'runHatShots' }.configureEach { dependsOn prepareHatShotsWorld }
+
+def preparePortShotsWorld = tasks.register('preparePortShotsWorld', Sync) {
+    from 'run/gametest/gametestserver/gametestworld'
+    into 'run/portshots/saves/hatshots'
+    exclude 'session.lock'
+}
+tasks.matching { it.name == 'runPortShots' }.configureEach { dependsOn preparePortShotsWorld }
 
 tasks.named('processResources', ProcessResources).configure {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
