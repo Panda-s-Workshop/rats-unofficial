@@ -25,6 +25,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Unit;
+import net.minecraft.util.CommonColors;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -85,12 +86,12 @@ public class DecoratedRatCageRenderer implements BlockEntityRenderer<DecoratedRa
 		ItemStack containedItem = state.containedItem;
 		if (containedItem.getItem() instanceof RatIglooItem iglooItem) {
 			DyeColor color = iglooItem.color;
-			RatsRenderType.submitModel(collector, this.igloo, Unit.INSTANCE, stack, TEXTURE_RAT_IGLOO, light, overlay, color.getTextureDiffuseColor() | 0xFF000000, state.breakProgress);
+			RatsRenderType.submitModel(collector, this.igloo, Unit.INSTANCE, stack, TEXTURE_RAT_IGLOO, light, overlay, CommonColors.TEXTURE_TINT_COLORS.pick(color), state.breakProgress);
 		}
 
 		if (containedItem.getItem() instanceof RatHammockItem hammockItem) {
 			DyeColor color = hammockItem.color;
-			RatsRenderType.submitModel(collector, this.hammock, Unit.INSTANCE, stack, TEXTURE_RAT_HAMMOCK, light, overlay, color.getTextureDiffuseColor() | 0xFF000000, state.breakProgress);
+			RatsRenderType.submitModel(collector, this.hammock, Unit.INSTANCE, stack, TEXTURE_RAT_HAMMOCK, light, overlay, CommonColors.TEXTURE_TINT_COLORS.pick(color), state.breakProgress);
 		}
 
 		if (containedItem.is(RatsItemRegistry.RAT_WATER_BOTTLE.get())) {

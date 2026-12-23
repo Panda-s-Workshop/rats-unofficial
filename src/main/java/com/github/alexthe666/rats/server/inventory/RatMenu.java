@@ -27,13 +27,13 @@ public class RatMenu extends AbstractContainerMenu {
 		super(RatsMenuRegistry.RAT_CONTAINER.get(), id);
 		this.ratInventory = ratInventory;
 		ratInventory.startOpen(playerInventory.player);
-		this.addSlot(new Slot(ratInventory, 0, 70, 54) {
+		this.addSlot(new Slot(ratInventory, 0, 70, 54, Slot.Section.EQUIPMENT) {
 			@Override
 			public Identifier getNoItemIcon() {
 				return EMPTY_ITEM_SLOT;
 			}
 		});
-		this.addSlot(new Slot(ratInventory, 1, 70, 18) {
+		this.addSlot(new Slot(ratInventory, 1, 70, 18, Slot.Section.EQUIPMENT) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
 				return super.mayPlace(stack) && !stack.isEmpty() && stack.getItem().canEquip(stack, EquipmentSlot.HEAD, playerInventory.player);
@@ -44,7 +44,7 @@ public class RatMenu extends AbstractContainerMenu {
 				return EMPTY_HELMET_SLOT;
 			}
 		});
-		this.addSlot(new Slot(ratInventory, 2, 70, 36) {
+		this.addSlot(new Slot(ratInventory, 2, 70, 36, Slot.Section.EQUIPMENT) {
 			public boolean mayPlace(ItemStack stack) {
 				return super.mayPlace(stack) && !stack.isEmpty() && stack.getItem() instanceof BannerItem;
 			}
@@ -57,7 +57,7 @@ public class RatMenu extends AbstractContainerMenu {
 
 		for (int i = 0; i <= 2; ++i) {
 			int finalI = i;
-			this.addSlot(new Slot(ratInventory, 3 + finalI, -2, 18 + finalI * 18) {
+			this.addSlot(new Slot(ratInventory, 3 + finalI, -2, 18 + finalI * 18, Slot.Section.EQUIPMENT) {
 
 				@Override
 				public int getMaxStackSize() {
@@ -77,12 +77,12 @@ public class RatMenu extends AbstractContainerMenu {
 
 		for (int j = 0; j < 3; ++j) {
 			for (int k1 = 0; k1 < 9; ++k1) {
-				this.addSlot(new Slot(playerInventory, k1 + j * 9 + 9, 8 + k1 * 18, 102 + j * 18 - 18));
+				this.addSlot(new Slot(playerInventory, k1 + j * 9 + 9, 8 + k1 * 18, 102 + j * 18 - 18, Slot.Section.INVENTORY));
 			}
 		}
 
 		for (int k = 0; k < 9; ++k) {
-			this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 142));
+			this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 142, Slot.Section.HOTBAR));
 		}
 	}
 

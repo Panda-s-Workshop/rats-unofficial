@@ -12,7 +12,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -46,7 +45,7 @@ public class RatFluteItem extends Item {
 
 		CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
 		int commandInt = tag.getIntOr("Command", 0);
-		RatCommand ratCommand = RatCommand.values()[Mth.clamp(commandInt, 0, RatCommand.values().length - 1)];
+		RatCommand ratCommand = RatCommand.values()[Math.clamp(commandInt, 0, RatCommand.values().length - 1)];
 		if (player.isShiftKeyDown()) {
 			commandInt++;
 			if (commandInt > RatCommand.values().length - 1) {
@@ -54,7 +53,7 @@ public class RatFluteItem extends Item {
 			}
 			tag.putInt("Command", commandInt);
 			stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-			ratCommand = RatCommand.values()[Mth.clamp(commandInt, 0, RatCommand.values().length - 1)];
+			ratCommand = RatCommand.values()[Math.clamp(commandInt, 0, RatCommand.values().length - 1)];
 			level.playSound(player, player.blockPosition(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.NEUTRAL, 1.0F, 1.25F);
 			player.sendOverlayMessage(Component.translatable(RatsLangConstants.RAT_FLUTE_COMMAND, Component.translatable(ratCommand.getTranslateName())));
 		} else {
@@ -85,7 +84,7 @@ public class RatFluteItem extends Item {
 		tooltip.accept(Component.translatable("item.rats.rat_flute.desc1").withStyle(ChatFormatting.GRAY));
 		CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
 		if (!tag.isEmpty()) {
-			RatCommand ratCommand = RatCommand.values()[Mth.clamp(tag.getIntOr("Command", 0), 0, RatCommand.values().length - 1)];
+			RatCommand ratCommand = RatCommand.values()[Math.clamp(tag.getIntOr("Command", 0), 0, RatCommand.values().length - 1)];
 			tooltip.accept(Component.translatable(RatsLangConstants.RAT_CURRENT_COMMAND, Component.translatable(ratCommand.getTranslateName())).withStyle(ChatFormatting.GRAY));
 		}
 	}

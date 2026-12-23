@@ -36,7 +36,7 @@ public class RatlantisTeleporter {
 		PoiManager manager = this.level.getPoiManager();
 		manager.ensureLoadedAndValid(this.level, pos, 32);
 		Optional<PoiRecord> optional = manager.getInSquare(type ->
-				type.is(RatsVillagerRegistry.RATLANTIS_PORTAL.getKey()), pos, 32, PoiManager.Occupancy.ANY).sorted(Comparator.<PoiRecord>comparingDouble((poi) ->
+				type.is(RatsVillagerRegistry.RATLANTIS_PORTAL.key()), pos, 32, PoiManager.Occupancy.ANY).sorted(Comparator.<PoiRecord>comparingDouble((poi) ->
 				poi.getPos().distSqr(pos)).thenComparingInt(poi ->
 				poi.getPos().getY())).filter(poi ->
 				this.level.getBlockState(poi.getPos()).is(RatlantisBlockRegistry.RATLANTIS_PORTAL.get())).findFirst();

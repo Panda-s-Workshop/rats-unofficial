@@ -9,7 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -18,7 +17,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Objects;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 
 public class RatTubeBlockEntity extends BlockEntity {
 
@@ -58,7 +57,7 @@ public class RatTubeBlockEntity extends BlockEntity {
 	}
 
 	@Override
-	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+	public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
 		return this.saveWithoutMetadata(registries);
 	}
 
@@ -73,11 +72,11 @@ public class RatTubeBlockEntity extends BlockEntity {
                 rat.tubePathway = new AStar(new BlockPos(rat), target, 1000).getPath(world);
             }
             int max = rat.tubePathway.length - 1;
-            if(rat.currentTubeNode < max && rat.getDistanceSq(rat.tubePathway[Mth.clamp(rat.currentTubeNode, 0, max)]) < 2){
+            if(rat.currentTubeNode < max && rat.getDistanceSq(rat.tubePathway[Math.clamp(rat.currentTubeNode, 0, max)]) < 2){
                 rat.currentTubeNode++;
             }
             if(rat.tubePathway != null && max > 0){
-                BlockPos currentNode = rat.tubePathway[Mth.clamp(rat.currentTubeNode, 0, max)];
+                BlockPos currentNode = rat.tubePathway[Math.clamp(rat.currentTubeNode, 0, max)];
                 rat.getMoveControl().setWantedPosition(currentNode.getX() + 0.5D, currentNode.getY() + 0.25D, currentNode.getZ() + 0.5D, 1.0D);
             }
         }*/
@@ -109,7 +108,7 @@ public class RatTubeBlockEntity extends BlockEntity {
 		if (i == -1) {
 			opening = null;
 		} else {
-			opening = Direction.values()[Mth.clamp(i, 0, Direction.values().length - 1)];
+			opening = Direction.values()[Math.clamp(i, 0, Direction.values().length - 1)];
 		}
 		color = compound.getIntOr("TubeColor", 0);
 	}

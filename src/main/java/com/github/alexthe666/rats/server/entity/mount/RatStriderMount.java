@@ -104,12 +104,12 @@ public class RatStriderMount extends RatMountBase {
 	}
 
 	@Override
-	protected void checkFallDamage(double yDistance, boolean onGround, BlockState state, BlockPos pos) {
+	protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {
 		// 26.1: checkInsideBlocks() is handled internally by Entity movement now.
 		if (this.isInLava()) {
 			this.resetFallDistance();
 		} else {
-			super.checkFallDamage(yDistance, onGround, state, pos);
+			super.checkFallDamage(onGround, state, pos);
 		}
 	}
 

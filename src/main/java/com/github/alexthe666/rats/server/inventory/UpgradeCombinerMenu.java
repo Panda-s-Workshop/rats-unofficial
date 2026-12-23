@@ -24,17 +24,17 @@ public class UpgradeCombinerMenu extends AbstractContainerMenu {
 		super(RatsMenuRegistry.UPGRADE_COMBINER_CONTAINER.get(), id);
 		this.container = tileInventory;
 		this.data = data;
-		this.addSlot(new Slot(this.container, 0, 20, 35));
-		this.addSlot(new Slot(this.container, 1, 44, 57));
-		this.addSlot(new Slot(this.container, 2, 69, 35));
+		this.addSlot(new Slot(this.container, 0, 20, 35, Slot.Section.INPUT));
+		this.addSlot(new Slot(this.container, 1, 44, 57, Slot.Section.FUEL));
+		this.addSlot(new Slot(this.container, 2, 69, 35, Slot.Section.SECOND_INPUT));
 		this.addSlot(new FurnaceResultSlot(playerInventory.player, this.container, 3, 129, 35));
 		for (int i = 0; i < 3; ++i) {
 			for (int j = 0; j < 9; ++j) {
-				this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+				this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18, Slot.Section.INVENTORY));
 			}
 		}
 		for (int k = 0; k < 9; ++k) {
-			this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 142));
+			this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 142, Slot.Section.HOTBAR));
 		}
 		this.addDataSlots(data);
 	}

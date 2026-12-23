@@ -71,7 +71,7 @@ public class PiratWoodChestBoat extends PiratWoodBoat implements HasCustomInvent
 	@Override
 	public void destroy(ServerLevel level, DamageSource damageSource) {
 		this.destroy(level, this.getDropItem());
-		this.chestVehicleDestroyed(damageSource, level, this);
+		this.chestVehicleDestroyed(damageSource, level);
 	}
 
 	@Override

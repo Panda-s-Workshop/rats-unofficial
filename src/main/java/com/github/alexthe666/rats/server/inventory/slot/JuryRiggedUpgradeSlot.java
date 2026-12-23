@@ -11,7 +11,7 @@ public class JuryRiggedUpgradeSlot extends Slot {
 	public final ItemStack upgrade;
 
 	public JuryRiggedUpgradeSlot(Container inventory, ItemStack upgrade, int id, int x, int y) {
-		super(inventory, id, x, y);
+		super(inventory, id, x, y, Slot.Section.INPUT);
 		this.upgrade = upgrade;
 	}
 

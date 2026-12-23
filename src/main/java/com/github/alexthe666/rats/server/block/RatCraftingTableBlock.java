@@ -63,7 +63,7 @@ public class RatCraftingTableBlock extends BaseEntityBlock {
 			} else {
 				BlockEntity be = level.getBlockEntity(pos);
 				if (be instanceof RatCraftingTableBlockEntity table) {
-					((ServerPlayer) player).openMenu(table, pos);
+					((ServerPlayer) player).openMenu(table);
 					player.awardStat(Stats.INTERACT_WITH_CRAFTING_TABLE);
 					return InteractionResult.CONSUME;
 				}

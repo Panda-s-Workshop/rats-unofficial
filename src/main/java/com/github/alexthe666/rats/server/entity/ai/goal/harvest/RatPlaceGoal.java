@@ -9,7 +9,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -67,8 +67,8 @@ public class RatPlaceGoal extends BaseRatHarvestGoal {
 						if (this.rat.isInWall()) {
 							this.rat.setPos(this.rat.getX(), this.rat.getY() + 1, this.rat.getZ());
 						}
-						SoundType placeSound = BlockState1.getBlock().getSoundType(BlockState1, this.rat.level(), this.getTargetBlock(), this.rat);
-						this.rat.playSound(placeSound.getPlaceSound(), (placeSound.getVolume() + 1.0F) / 2.0F, placeSound.getPitch() * 0.8F);
+						BlockSoundSet placeSound = BlockState1.getSounds(this.rat.level(), this.getTargetBlock(), this.rat);
+						placeSound.placeSound().ifPresent(sound -> this.rat.playSound(sound.value(), (placeSound.volume() + 1.0F) / 2.0F, placeSound.pitch() * 0.8F));
 						this.setTargetBlock(null);
 						this.stop();
 					}

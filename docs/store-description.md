@@ -1,8 +1,8 @@
 <!-- CurseForge page for Rats (Unofficial 26.3 Port). Summary (256 max):
-Unofficial, AI-assisted port of Rats to Minecraft 26.3 (NeoForge). Tame rats, teach them jobs with upgrades, and visit Ratlantis. Not made or supported by the Rats team.
+Unofficial, AI-assisted port of Rats to Minecraft 26.3 and 26.4.1 (NeoForge). Tame rats, teach them jobs with upgrades, and visit Ratlantis. Not made or supported by the Rats team.
 -->
 
-> **This is not the official Rats mod.** It is an unofficial port to Minecraft 26.3, made with the help of AI. The
+> **This is not the official Rats mod.** It is an unofficial port to Minecraft 26.3 and 26.4.1, made with the help of AI. The
 > Rats team didn't make, check or support it. It is published with the Rats maintainer's permission, only for
 > Minecraft versions the official mod doesn't support. If an official build exists for your version, use that one.
 >
@@ -10,12 +10,13 @@ Unofficial, AI-assisted port of Rats to Minecraft 26.3 (NeoForge). Tame rats, te
 > not to the Rats team.
 
 [Rats](https://www.curseforge.com/minecraft/mc-mods/rats) by AlexThe666 and GizmoTheMoonPig was last released for
-Minecraft 1.20.1. This port brings it to **Minecraft 26.3 on NeoForge**.
+Minecraft 1.20.1. This port brings it to **Minecraft 26.3 and 26.4.1 on NeoForge**.
 
 ## Requirements
 
-- Minecraft 26.3 and NeoForge 26.3.0.89 or newer, Java 25.
-- Nothing else. Citadel, which Rats needs, has no public 26.3 build, so its 26.3 port is bundled inside this jar. A
+- Minecraft 26.4.1 with NeoForge 26.4.1.5-beta or newer, or Minecraft 26.3 with NeoForge 26.3.0.89 or newer. Java 25.
+  Each Minecraft version has its own file.
+- Nothing else. Citadel, which Rats needs, has no public build for either version, so its port is bundled inside this jar. A
   newer Citadel in your mods folder takes its place.
 
 ## What's in it
@@ -36,7 +37,7 @@ Minecraft 1.20.1. This port brings it to **Minecraft 26.3 on NeoForge**.
 
 ## Made with AI
 
-Most of the porting work, from the 1.21.1 community fixes through JakeMalmrose's 26.1 port to these 26.3 changes, was
+Most of the porting work, from the 1.21.1 community fixes through JakeMalmrose's 26.1 port to these 26.3 and 26.4.1 changes, was
 written with AI and checked by people playing it. The full history and every change are in the
 [source](https://github.com/Panda-s-Workshop/rats-unofficial).
 
@@ -44,10 +45,11 @@ written with AI and checked by people playing it. The full history and every cha
 
 - Rats: AlexThe666 and GizmoTheMoonPig ([source](https://github.com/AlexModGuy/Rats)), LGPL-3.0.
 - 1.21.1 fixes: DearDanielr and eba67. 26.1 port: JakeMalmrose.
-- Citadel: [26.3 port source](https://github.com/zoom-packers/Citadel-NeoForge/tree/zp5/26.3), LGPL-3.0.
+- Citadel: port source for [26.3](https://github.com/zoom-packers/Citadel-NeoForge/tree/zp5/26.3) and
+  [26.4.1](https://github.com/zoom-packers/Citadel-NeoForge/tree/zp5/26.4), LGPL-3.0.
 - This port is LGPL-3.0 too.
 
 ## Search terms
 
 Rats, rat mod, tame rats, pet rats, rat upgrades, cheese, Cheese Staff, Rat Tubes, Ratlantis, Pied Piper, Rat King,
-Black Death, plague, unofficial port, Rats port, Rats 26.3, NeoForge, Minecraft 26.3.
+Black Death, plague, unofficial port, Rats port, Rats 26.3, Rats 26.4.1, NeoForge, Minecraft 26.3, Minecraft 26.4.1.

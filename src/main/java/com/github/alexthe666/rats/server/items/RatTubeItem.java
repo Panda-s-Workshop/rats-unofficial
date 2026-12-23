@@ -19,7 +19,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -75,8 +75,8 @@ public class RatTubeItem extends Item {
 					}
 				}
 
-				SoundType soundtype = currentState.getSoundType(level, pos, context.getPlayer());
-				level.playSound(player, pos, currentState.getSoundType().getPlaceSound(), SoundSource.BLOCKS, (soundtype.getVolume() + 1.0F) / 2.0F, soundtype.getPitch() * 0.8F);
+				BlockSoundSet soundtype = currentState.getSounds(level, pos, context.getPlayer());
+				soundtype.placeSound().ifPresent(sound -> level.playSound(player, pos, sound.value(), SoundSource.BLOCKS, (soundtype.volume() + 1.0F) / 2.0F, soundtype.pitch() * 0.8F));
 				stack.shrink(1);
 				return InteractionResult.SUCCESS;
 			}

@@ -24,6 +24,6 @@ public class OreDoublingRatUpgradeItem extends BaseRatUpgradeItem {
 	}
 
 	public static boolean isProcessable(Level level, ItemStack stack) {
-		return stack.is(Tags.Items.ORES) && !OreRatNuggetItem.getIngot(level, stack).isEmpty();
+		return stack.is(Tags.BlockItems.ORES.item()) && !OreRatNuggetItem.getIngot(level, stack).isEmpty();
 	}
 }

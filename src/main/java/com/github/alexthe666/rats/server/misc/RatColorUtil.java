@@ -1,6 +1,7 @@
 package com.github.alexthe666.rats.server.misc;
 
 import com.google.common.collect.Maps;
+import net.minecraft.util.CommonColors;
 import net.minecraft.world.item.DyeColor;
 
 import java.util.Arrays;
@@ -19,8 +20,8 @@ public class RatColorUtil {
 		if (color == DyeColor.WHITE) {
 			return new float[]{0.9019608F, 0.9019608F, 0.9019608F};
 		} else {
-			// 1.21: DyeColor.getTextureDiffuseColor() now returns int (ARGB packed).
-			int rgb = color.getTextureDiffuseColor();
+			// 26.4: DyeColor lost its colours; this is the same table (ARGB packed).
+			int rgb = CommonColors.TEXTURE_TINT_COLORS.pick(color);
 			float r = ((rgb >> 16) & 0xFF) / 255.0F;
 			float g = ((rgb >> 8) & 0xFF) / 255.0F;
 			float b = (rgb & 0xFF) / 255.0F;

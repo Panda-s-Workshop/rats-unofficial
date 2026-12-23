@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 
 public class RatHoleBlockEntity extends BlockEntity {
 	private NonNullList<ItemStack> imitationStack = NonNullList.withSize(1, ItemStack.EMPTY);
@@ -35,7 +35,7 @@ public class RatHoleBlockEntity extends BlockEntity {
 	}
 
 	@Override
-	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+	public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
 		return this.saveWithoutMetadata(registries);
 	}
 

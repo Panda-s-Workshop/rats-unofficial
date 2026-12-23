@@ -29,11 +29,11 @@ public class RatUpgradeMenu extends AbstractContainerMenu {
 		}
 		for (int l = 0; l < 3; ++l) {
 			for (int j1 = 0; j1 < 9; ++j1) {
-				this.addSlot(new Slot(inventory, j1 + l * 9 + 9, 8 + j1 * 18, 103 + l * 18 + i));
+				this.addSlot(new Slot(inventory, j1 + l * 9 + 9, 8 + j1 * 18, 103 + l * 18 + i, Slot.Section.INVENTORY));
 			}
 		}
 		for (int i1 = 0; i1 < 9; ++i1) {
-			this.addSlot(new Slot(inventory, i1, 8 + i1 * 18, 161 + i));
+			this.addSlot(new Slot(inventory, i1, 8 + i1 * 18, 161 + i, Slot.Section.HOTBAR));
 		}
 	}
 

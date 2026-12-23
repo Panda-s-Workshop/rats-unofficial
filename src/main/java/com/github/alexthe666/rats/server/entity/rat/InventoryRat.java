@@ -16,7 +16,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.*;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -235,7 +234,7 @@ public abstract class InventoryRat extends DiggingRat {
 	}
 
 	public RatCommand getCommand() {
-		return RatCommand.values()[Mth.clamp(this.getCommandInteger(), 0, RatCommand.values().length - 1)];
+		return RatCommand.values()[Math.clamp(this.getCommandInteger(), 0, RatCommand.values().length - 1)];
 	}
 
 	public void setCommand(RatCommand command) {

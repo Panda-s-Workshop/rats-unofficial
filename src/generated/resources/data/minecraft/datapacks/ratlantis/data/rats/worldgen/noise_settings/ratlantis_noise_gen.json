@@ -3,7 +3,6 @@
     "min_y": 0,
     "height": 256
   },
-  "default_block": "minecraft:stone",
   "default_fluid": {
     "id": "minecraft:water",
     "properties": {
@@ -86,9 +85,7 @@
         "type": "minecraft:mul",
         "left": 0.64,
         "right": {
-          "type": "minecraft:interpolated",
-          "cell_size_xz": 4,
-          "cell_size_y": 8,
+          "type": "minecraft:upscale",
           "input": {
             "type": "minecraft:blend_density",
             "input": {
@@ -130,6 +127,18 @@
                 }
               }
             }
+          },
+          "x": {
+            "cell_size": 4,
+            "mode": "interpolate_linear"
+          },
+          "y": {
+            "cell_size": 8,
+            "mode": "interpolate_linear"
+          },
+          "z": {
+            "cell_size": 4,
+            "mode": "interpolate_linear"
           }
         }
       }

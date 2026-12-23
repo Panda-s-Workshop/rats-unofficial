@@ -2,7 +2,7 @@ package com.github.alexthe666.rats.client.gui;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 
 public class UpgradeVisibilityButton extends Button {
@@ -23,12 +23,12 @@ public class UpgradeVisibilityButton extends Button {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	protected void extractContents(GuiGraphicsExtractor graphics) {
 		int i = 30;
 		int j = 166;
 		if (!this.upgradeVisibility) {
 			i += 8;
 		}
-		graphics.blit(RenderPipelines.GUI_TEXTURED, RatScreen.TEXTURE, this.getX(), this.getY(), i, j, this.width, this.height, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, RatScreen.TEXTURE, this.getX(), this.getY(), i, j, this.width, this.height, 256, 256);
 	}
 }

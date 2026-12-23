@@ -18,7 +18,7 @@ public class AutoCurdlerMenu extends AbstractContainerMenu {
 		super(RatsMenuRegistry.AUTO_CURDLER_CONTAINER.get(), id);
 		this.container = inv;
 		this.data = data;
-		this.addSlot(new Slot(this.container, 0, 8, 35) {
+		this.addSlot(new Slot(this.container, 0, 8, 35, Slot.Section.INPUT) {
 			@Override
 			public int getMaxStackSize(ItemStack stack) {
 				return 1;
@@ -28,11 +28,11 @@ public class AutoCurdlerMenu extends AbstractContainerMenu {
 
 		for (int i = 0; i < 3; ++i) {
 			for (int j = 0; j < 9; ++j) {
-				this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+				this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18, Slot.Section.INVENTORY));
 			}
 		}
 		for (int k = 0; k < 9; ++k) {
-			this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 142));
+			this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 142, Slot.Section.HOTBAR));
 		}
 		this.addDataSlots(data);
 	}

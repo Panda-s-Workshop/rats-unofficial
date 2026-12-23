@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -126,7 +126,7 @@ public class RatQuarryGoal extends BaseRatHarvestGoal {
 			double distance = this.rat.getRatDistanceCenterSq(this.getTargetBlock().getX() + 0.5D, this.getTargetBlock().getY() + 0.5D, this.getTargetBlock().getZ() + 0.5D);
 			if (!this.rat.getMoveControl().hasWanted() && (this.rat.onGround() || this.rat.isInWater() || this.rat.isInLava() || this.rat.isRidingSpecialMount())) {
 				BlockState block = this.rat.level().getBlockState(this.getTargetBlock());
-				SoundType soundType = block.getBlock().getSoundType(block, this.rat.level(), this.getTargetBlock(), null);
+				BlockSoundSet soundType = block.getSounds(this.rat.level(), this.getTargetBlock(), null);
 
 				if (!block.isAir()) {
 					if (distance < this.rat.getRatHarvestDistance(5.0D)) {
@@ -148,7 +148,7 @@ public class RatQuarryGoal extends BaseRatHarvestGoal {
 						int hardness = (int) (block.getDestroySpeed(this.rat.level(), this.getTargetBlock()) * 10);
 						int i = (int) ((float) this.breakingTime / hardness * 10.0F);
 						if (this.breakingTime % 5 == 0) {
-							this.rat.playSound(soundType.getHitSound(), soundType.getVolume() + 1, soundType.getPitch());
+							soundType.hitSound().ifPresent(sound -> this.rat.playSound(sound.value(), soundType.volume() + 1, soundType.pitch()));
 						}
 						if (i != this.previousBreakProgress) {
 							this.rat.level().destroyBlockProgress(this.rat.getId(), this.getTargetBlock(), i);
@@ -156,7 +156,7 @@ public class RatQuarryGoal extends BaseRatHarvestGoal {
 						}
 						if (this.breakingTime >= hardness) {
 							this.rat.level().broadcastEntityEvent(this.rat, (byte) 86);
-							this.rat.playSound(soundType.getBreakSound(), soundType.getVolume(), soundType.getPitch());
+							soundType.breakSound().ifPresent(sound -> this.rat.playSound(sound.value(), soundType.volume(), soundType.pitch()));
 							this.rat.playSound(SoundEvents.ITEM_PICKUP, 1, 1F);
 							this.breakingTime = 0;
 							this.previousBreakProgress = -1;

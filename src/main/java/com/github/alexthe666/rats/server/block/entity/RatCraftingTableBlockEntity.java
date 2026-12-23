@@ -1,5 +1,6 @@
 package com.github.alexthe666.rats.server.block.entity;
 
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.github.alexthe666.rats.registry.RatsBlockEntityRegistry;
@@ -17,7 +18,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -132,7 +132,7 @@ public class RatCraftingTableBlockEntity extends BlockEntity implements MenuProv
 			if (te.getRecipeUsed() != null && te.hasRat && te.cookTime < te.totalCookTime) {
 				te.cookTime++;
 			} else {
-				te.cookTime = Mth.clamp(te.cookTime - 2, 0, te.totalCookTime);
+				te.cookTime = Math.clamp(te.cookTime - 2, 0, te.totalCookTime);
 			}
 			if (te.cookTime >= te.totalCookTime) {
 				te.cookTime = 0;
@@ -175,7 +175,7 @@ public class RatCraftingTableBlockEntity extends BlockEntity implements MenuProv
 				if (this.possibleRecipes.isEmpty()) {
 					flag.set(false);
 				} else {
-					this.selectedRecipeIndex = Mth.clamp(this.selectedRecipeIndex, 0, this.possibleRecipes.size() - 1);
+					this.selectedRecipeIndex = Math.clamp(this.selectedRecipeIndex, 0, this.possibleRecipes.size() - 1);
 					this.guideRecipe = Optional.of(this.possibleRecipes.get(this.selectedRecipeIndex));
 					if (!this.checkIfResultFits(this.guideRecipe, input)) {
 						flag.set(false);
@@ -312,6 +312,12 @@ public class RatCraftingTableBlockEntity extends BlockEntity implements MenuProv
 	}
 
 	@Nullable
+	// 26.4: openMenu lost its BlockPos overload; the provider writes the extra opening data itself.
+	@Override
+	public void writeClientSideData(ServerPlayer player, AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+		buffer.writeBlockPos(this.getBlockPos());
+	}
+
 	@Override
 	public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
 		return new RatCraftingTableMenu(id, inventory, this, this.dataAccess);

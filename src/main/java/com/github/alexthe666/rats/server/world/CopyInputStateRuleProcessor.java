@@ -23,7 +23,7 @@ public class CopyInputStateRuleProcessor implements StructureProcessor {
 	}
 
 	@Override
-	public StructureTemplate.StructureBlockInfo process(LevelReader reader, BlockPos oldPos, BlockPos newPos, StructureTemplate.StructureBlockInfo oldInfo, StructureTemplate.StructureBlockInfo newInfo, StructurePlaceSettings settings, @Nullable StructureTemplate template) {
+	public StructureTemplate.StructureBlockInfo processBlock(LevelReader reader, BlockPos oldPos, BlockPos newPos, StructureTemplate.StructureBlockInfo oldInfo, StructureTemplate.StructureBlockInfo newInfo, StructurePlaceSettings settings, @Nullable StructureTemplate template) {
 		RandomSource randomsource = RandomSource.create(Mth.getSeed(newInfo.pos()));
 		for (ProcessorRule processorrule : this.rules) {
 			// 26.3: the location predicate now reads the world state itself (testAgainstWorldState).

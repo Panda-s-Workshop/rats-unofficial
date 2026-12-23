@@ -224,7 +224,7 @@ public class PlagueDoctor extends AbstractVillager implements RangedAttackMob {
 				this.munchCounter++;
 				// 26.1: per-stack eating sound now lives on the CONSUMABLE component
 				net.minecraft.world.item.component.Consumable consumable = stack.get(net.minecraft.core.component.DataComponents.CONSUMABLE);
-				this.playSound(consumable != null ? consumable.sound().value() : SoundEvents.GENERIC_EAT.value(), 0.75F,
+				this.playSound(consumable != null && consumable.sound().isPresent() ? consumable.sound().get().value() : SoundEvents.GENERIC_EAT.value(), 0.75F,
 					1.0F + (this.getRandom().nextFloat() - this.getRandom().nextFloat()) * 0.4F);
 				this.gameEvent(GameEvent.EAT);
 				this.level().broadcastEntityEvent(this, (byte) 77);

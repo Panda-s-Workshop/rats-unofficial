@@ -81,8 +81,8 @@ public class PatrolStaffScreen extends Screen {
 
 	// 26.1: render(GuiGraphics, ...) became extraction-based; the transparent background is handled by extractBackground.
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int x, int y, float partialTicks) {
-		super.extractRenderState(graphics, x, y, partialTicks);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		int i = (this.width - 248) / 2 + 10;
 		int j = (this.height - 166) / 2 + 8;
 		if (this.rat != null) {

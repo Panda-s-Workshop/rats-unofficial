@@ -125,7 +125,10 @@ public abstract class RatMountBase extends PathfinderMob implements RatMount, Ad
 		} else {
 			if (rat != null) {
 				this.setTarget(rat.getTarget());
-				this.getLookControl().setLookAt(rat.getLookControl().getWantedX(), rat.getLookControl().getWantedY(), rat.getLookControl().getWantedZ());
+				Vec3 lookTarget = rat.getLookControl().getWantedPosition();
+				if (lookTarget != null) {
+					this.getLookControl().setLookAt(lookTarget.x(), lookTarget.y(), lookTarget.z());
+				}
 				rat.setYRot(this.getYRot());
 				rat.yRotO = this.getYRot();
 				rat.setYHeadRot(this.getYRot());

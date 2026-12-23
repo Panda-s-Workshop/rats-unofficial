@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
     id 'idea'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.147'
+    id 'net.neoforged.moddev' version '2.0.151'
 }
 
 version = "${project.minecraft_version}-${project.mod_version}"
@@ -112,14 +112,16 @@ tasks.named('processResources', ProcessResources).configure {
 }
 
 repositories {
-    // Citadel's unofficial 26.3 build (zoom-packers/Citadel-NeoForge, LGPL-3.0), on the zp5-mods maven
+    // Citadel's unofficial 26.4.1 build (zoom-packers/Citadel-NeoForge, LGPL-3.0): from mavenLocal when it was built
+    // on this machine, otherwise from the zp5-mods maven
     exclusiveContent {
-        forRepository {
-            maven {
-                name = 'zp5-mods'
-                url = 'https://raw.githubusercontent.com/zoom-packers/zp5-mods/maven'
-            }
-        }
+        forRepositories(
+                mavenLocal(),
+                maven {
+                    name = 'zp5-mods'
+                    url = 'https://raw.githubusercontent.com/zoom-packers/zp5-mods/maven'
+                }
+        )
         filter {
             includeModule 'com.github.alexthe666', 'citadelneoforge'
         }
@@ -134,7 +136,7 @@ repositories {
 
 dependencies {
     implementation "com.github.alexthe666:citadelneoforge:${project.citadel_version}"
-    // Citadel has no public 26.3 build, so this port carries it inside the jar. A newer Citadel in the mods folder wins.
+    // Citadel has no public 26.4.1 build, so this port carries it inside the jar. A newer Citadel in the mods folder wins.
     jarJar("com.github.alexthe666:citadelneoforge") {
         version {
             strictly "[${project.citadel_version},)"

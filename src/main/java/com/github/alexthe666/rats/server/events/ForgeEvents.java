@@ -293,7 +293,7 @@ public class ForgeEvents {
 			}
 			event.getEntity().swing(event.getHand(), SwingAnimation.DEFAULT, false);
 			event.getLevel().setBlockAndUpdate(event.getHitVec().getBlockPos(), Blocks.DIRT.defaultBlockState());
-			event.getLevel().playSound(null, event.getHitVec().getBlockPos(), SoundEvents.ROOTED_DIRT_BREAK, SoundSource.BLOCKS, 2.0F, 1.0F);
+			SoundEvents.ROOTED_DIRT.breakSound().ifPresent(sound -> event.getLevel().playSound(null, event.getHitVec().getBlockPos(), sound.value(), SoundSource.BLOCKS, 2.0F, 1.0F));
 		}
 	}
 

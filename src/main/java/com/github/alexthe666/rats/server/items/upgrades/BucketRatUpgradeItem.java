@@ -33,7 +33,7 @@ public class BucketRatUpgradeItem extends BaseRatUpgradeItem implements HoldsIte
 		if (ingredient.isEmpty()) {
 			return new ItemStack(Items.BUCKET);
 		}
-		return ingredient.getFluidType().getBucket(ingredient);
+		return ingredient.getFluid().getBucket(ingredient);
 	}
 
 	public int getMbTransferRate() {

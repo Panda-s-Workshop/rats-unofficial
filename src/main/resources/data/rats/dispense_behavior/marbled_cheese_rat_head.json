@@ -1,0 +1,8 @@
+[
+  {
+    "type": "rats:spawn_ratlantean_automaton"
+  },
+  {
+    "type": "minecraft:equip"
+  }
+]

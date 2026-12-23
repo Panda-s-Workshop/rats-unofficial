@@ -51,7 +51,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.*;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
@@ -181,10 +181,10 @@ public class ForgeClientEvents {
 	}
 
 	@SubscribeEvent(priority = EventPriority.LOWEST)
-	public static void onRenderOverlay(RenderGuiLayerEvent.Post event) {
+	public static void onRenderOverlay(RenderHudLayerEvent.Post event) {
 		Player player = Minecraft.getInstance().player;
 		if (player == null || player.isCreative() || player.isSpectator()) return;
-		if (!event.getName().equals(VanillaGuiLayers.PLAYER_HEALTH) || !player.hasEffect(RatsEffectRegistry.PLAGUE) || !RatConfig.plagueHearts) {
+		if (!event.getName().equals(VanillaHudLayers.PLAYER_HEALTH) || !player.hasEffect(RatsEffectRegistry.PLAGUE) || !RatConfig.plagueHearts) {
 			return;
 		}
 		net.minecraft.client.gui.GuiGraphicsExtractor graphics = event.getGuiGraphics();
@@ -214,9 +214,9 @@ public class ForgeClientEvents {
 		int healthLast = gui.displayHealth;
 		if (RatConfig.singleRowPlagueHearts) {
 			//heart overlays cast to long, so have to do the same in this case
-			gui.random.setSeed(gui.getGuiTicks() * 312871L);
+			gui.healthExtractionRandom.setSeed(gui.getGuiTicks() * 312871L);
 		} else {
-			gui.random.setSeed(gui.getGuiTicks() * 312871);
+			gui.healthExtractionRandom.setSeed(gui.getGuiTicks() * 312871);
 		}
 
 		AttributeInstance attrMaxHealth = player.getAttribute(Attributes.MAX_HEALTH);
@@ -242,7 +242,7 @@ public class ForgeClientEvents {
 			int x = left + currentHeart % 10 * 8;
 			int y = RatConfig.singleRowPlagueHearts ? top : top - currentHeart / 10 * rowHeight;
 			if (health + absorption <= 4) {
-				y += gui.random.nextInt(2);
+				y += gui.healthExtractionRandom.nextInt(2);
 			}
 
 			if (currentHeart < healthAmount && currentHeart == regen) {
@@ -250,7 +250,7 @@ public class ForgeClientEvents {
 			}
 
 			if (!RatConfig.singleRowPlagueHearts) {
-				graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, PLAGUE_HEART_TEXTURE, x, y, 0, emptyHeartYPos, 9, 9, 256, 256);
+				graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, PLAGUE_HEART_TEXTURE, x, y, 0, emptyHeartYPos, 9, 9, 256, 256);
 			}
 			int fullHealth = currentHeart * 2;
 			//absorption hearts
@@ -258,20 +258,20 @@ public class ForgeClientEvents {
 				int k2 = fullHealth - health * 2;
 				if (k2 < absorption) {
 					boolean halfHeart = k2 + 1 == absorption;
-					graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, PLAGUE_HEART_TEXTURE, x, y, halfHeart ? 9 : 0, heartYPos, 9, 9, 256, 256);
+					graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, PLAGUE_HEART_TEXTURE, x, y, halfHeart ? 9 : 0, heartYPos, 9, 9, 256, 256);
 				}
 			}
 
 			//blinking hearts
 			if (highlight && fullHealth < healthLast) {
 				boolean halfHeart = fullHealth + 1 == healthLast;
-				graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, PLAGUE_HEART_TEXTURE, x, y, halfHeart ? 9 : 0, heartYPos, 9, 9, 256, 256);
+				graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, PLAGUE_HEART_TEXTURE, x, y, halfHeart ? 9 : 0, heartYPos, 9, 9, 256, 256);
 			}
 
 			//normal hearts
 			if (fullHealth < health) {
 				boolean halfHeart = fullHealth + 1 == health;
-				graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, PLAGUE_HEART_TEXTURE, x, y, halfHeart ? 9 : 0, heartYPos, 9, 9, 256, 256);
+				graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, PLAGUE_HEART_TEXTURE, x, y, halfHeart ? 9 : 0, heartYPos, 9, 9, 256, 256);
 			}
 		}
 	}

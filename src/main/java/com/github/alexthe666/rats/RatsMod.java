@@ -33,7 +33,7 @@ import net.minecraft.world.level.gamerules.GameRuleCategory;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
@@ -78,15 +78,14 @@ public class RatsMod {
 	public static final MobCategory RATS = MobCategory.CREATURE;
 
 	public static final BlockSetType PIRAT_WOOD_SET = new BlockSetType(
-		Identifier.fromNamespaceAndPath(MODID, "pirat").toString(),
 		true, true, true,
 		net.minecraft.world.level.block.state.properties.BlockSetType.PressurePlateSensitivity.EVERYTHING,
-		SoundType.NETHER_WOOD,
+		BlockSoundSets.NETHER_WOOD,
 		SoundEvents.NETHER_WOOD_DOOR_CLOSE, SoundEvents.NETHER_WOOD_DOOR_OPEN,
 		SoundEvents.NETHER_WOOD_TRAPDOOR_CLOSE, SoundEvents.NETHER_WOOD_TRAPDOOR_OPEN,
 		SoundEvents.NETHER_WOOD_PRESSURE_PLATE_CLICK_OFF, SoundEvents.NETHER_WOOD_PRESSURE_PLATE_CLICK_ON,
 		SoundEvents.NETHER_WOOD_BUTTON_CLICK_OFF, SoundEvents.NETHER_WOOD_BUTTON_CLICK_ON);
-	public static final WoodType PIRAT_WOOD_TYPE = WoodType.register(new WoodType(Identifier.fromNamespaceAndPath(MODID, "pirat").toString(), PIRAT_WOOD_SET, SoundType.NETHER_WOOD, SoundType.NETHER_WOOD_HANGING_SIGN, SoundEvents.NETHER_WOOD_FENCE_GATE_CLOSE, SoundEvents.NETHER_WOOD_FENCE_GATE_OPEN));
+	public static final WoodType PIRAT_WOOD_TYPE = new WoodType(Identifier.fromNamespaceAndPath(MODID, "pirat").toString(), PIRAT_WOOD_SET, BlockSoundSets.NETHER_WOOD, BlockSoundSets.NETHER_WOOD_HANGING_SIGN, SoundEvents.NETHER_WOOD_FENCE_GATE_CLOSE, SoundEvents.NETHER_WOOD_FENCE_GATE_OPEN);
 
 	// 26.1: gamerules are registry objects; construct the instances here and register them through
 	// the mod-bus DeferredRegister below (calling GameRules.registerBoolean at class-init hits a frozen registry).
@@ -102,7 +101,7 @@ public class RatsMod {
 
 	private static GameRule<Boolean> makeBooleanRule(GameRuleCategory category, boolean defaultValue) {
 		return new GameRule<>(category, net.minecraft.world.level.gamerules.GameRuleType.BOOL,
-				com.mojang.brigadier.arguments.BoolArgumentType.bool(),
+				net.minecraft.commands.arguments.BooleanArgument.INSTANCE,
 				net.minecraft.world.level.gamerules.GameRuleTypeVisitor::visitBoolean,
 				com.mojang.serialization.Codec.BOOL, b -> b ? 1 : 0, defaultValue,
 				net.minecraft.world.flag.FeatureFlagSet.of());
@@ -123,10 +122,12 @@ public class RatsMod {
 		//melk
 		NeoForgeMod.enableMilkFluid();
 
+		bus.addListener((net.neoforged.neoforge.registries.NewRegistryEvent event) -> event.register(RatVariantRegistry.RAT_VARIANT_REGISTRY));
 		RatVariantRegistry.RAT_VARIANTS.register(bus);
 		GAME_RULES.register(bus);
 
 		
+		RatsDispenserRegistry.DISPENSE_BEHAVIORS.register(bus);
 		RatsBlockRegistry.BLOCKS.register(bus);
 		RatsBlockEntityRegistry.BLOCK_ENTITIES.register(bus);
 		RatsEntityRegistry.ENTITIES.register(bus);
@@ -158,6 +159,7 @@ public class RatsMod {
 		bus.addListener(this::reloadConfigs);
 		bus.addListener(this::setup);
 		bus.addListener(this::setCompostables);
+		bus.addListener(RatsDispenserRegistry::setDispenseBehaviors);
 		NeoForge.EVENT_BUS.addListener(this::addPetShops);
 		bus.addListener(this::addRatlantisDatapack);
 	}
@@ -186,7 +188,6 @@ public class RatsMod {
 		RatsUpgradeConflictRegistry.init();
 		event.enqueueWork(() -> {
 			com.github.alexthe666.rats.compat.RatsCompatBootstrap.init();
-			RatsDispenserRegistry.init();
 
 			// 26.1: hero-of-the-village gifts are data-driven via the neoforge:raid_hero_gifts data map
 			// (data/neoforge/data_maps/villager_profession/raid_hero_gifts.json).

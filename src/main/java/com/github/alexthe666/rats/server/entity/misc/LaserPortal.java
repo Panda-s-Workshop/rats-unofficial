@@ -82,7 +82,7 @@ public class LaserPortal extends Entity {
 
 
 	private void faceTarget() {
-		if (this.facingTarget == null || (this.getCreator() != null && this.getCreator() instanceof Mob mob && (mob.getTarget() == null || !this.facingTarget.is(mob.getTarget())))) {
+		if (this.facingTarget == null || (this.getCreator() != null && this.getCreator() instanceof Mob mob && (mob.getTarget() == null || this.facingTarget != mob.getTarget()))) {
 			if (this.getCreator() != null && this.getCreator() instanceof Mob mob) {
 				LivingEntity target = mob.getTarget();
 				if (target == null && this.getCreator() instanceof Monster) {

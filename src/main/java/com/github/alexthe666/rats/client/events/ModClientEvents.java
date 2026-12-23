@@ -46,14 +46,12 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.FireworkExplosion;
 import net.minecraft.world.level.FoliageColor;
 import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
-import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
 import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
@@ -85,32 +83,6 @@ public class ModClientEvents {
 		Minecraft.getInstance().gui.setScreen(new MobFilterScreen(hand));
 	}
 
-	// 26.1: ItemProperties was replaced by data-driven item model properties (assets/rats/items/*.json);
-	// the code-side predicates live in RatsItemProperties and are registered below.
-	@SubscribeEvent
-	public static void registerRangeProperties(RegisterRangeSelectItemModelPropertyEvent event) {
-		event.register(Identifier.fromNamespaceAndPath(RatsMod.MODID, "rat_count"), RatsItemProperties.RatCount.MAP_CODEC);
-		event.register(Identifier.fromNamespaceAndPath(RatsMod.MODID, "glint_type"), RatsItemProperties.GlintType.MAP_CODEC);
-	}
-
-	@SubscribeEvent
-	public static void registerConditionalProperties(RegisterConditionalItemModelPropertyEvent event) {
-		event.register(Identifier.fromNamespaceAndPath(RatsMod.MODID, "soul"), RatsItemProperties.DemonSoul.MAP_CODEC);
-	}
-
-	// 26.1: builtin/entity item models are gone; block-entity items (rat trap, trash can, auto curdler,
-	// rat head, ratlantis portal) render through the rats:block_entity special model type instead.
-	@SubscribeEvent
-	public static void registerSpecialModelRenderers(net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent event) {
-		event.register(Identifier.fromNamespaceAndPath(RatsMod.MODID, "block_entity"), com.github.alexthe666.rats.client.render.RatsBEWLR.Unbaked.MAP_CODEC);
-	}
-
-	@SubscribeEvent
-	public static void registerItemTintSources(RegisterColorHandlersEvent.ItemTintSources event) {
-		event.register(Identifier.fromNamespaceAndPath(RatsMod.MODID, "spawn_egg_layer"), RatsSpawnEggTintSource.MAP_CODEC);
-		event.register(Identifier.fromNamespaceAndPath(RatsMod.MODID, "nugget"), com.github.alexthe666.rats.client.render.RatsNuggetTintSource.MAP_CODEC);
-	}
-
 	// 26.1: Item#initializeClient is gone — armor model/texture extensions register here instead.
 	@SubscribeEvent
 	public static void registerClientExtensions(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
@@ -134,15 +106,6 @@ public class ModClientEvents {
 		event.registerEntityModifier(
 				new TypeToken<EntityRenderer<? extends net.minecraft.world.entity.Entity, ? extends EntityRenderState>>() {},
 				(entity, renderState) -> renderState.setRenderData(RatsClientKeys.RENDER_STATE_ENTITY, entity));
-	}
-
-	@SubscribeEvent
-	public static void registerMenuScreens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
-		event.register(RatsMenuRegistry.RAT_CRAFTING_TABLE_CONTAINER.get(), RatCraftingTableScreen::new);
-		event.register(RatsMenuRegistry.RAT_UPGRADE_CONTAINER.get(), RatUpgradeScreen::new);
-		event.register(RatsMenuRegistry.RAT_UPGRADE_JR_CONTAINER.get(), JuryRiggedRatUpgradeScreen::new);
-		event.register(RatsMenuRegistry.UPGRADE_COMBINER_CONTAINER.get(), UpgradeCombinerScreen::new);
-		event.register(RatsMenuRegistry.AUTO_CURDLER_CONTAINER.get(), AutoCurdlerScreen::new);
 	}
 
 	@SubscribeEvent
@@ -184,102 +147,15 @@ public class ModClientEvents {
 		event.registerLayerDefinition(RatsModelLayers.RATLANTIS_ARMOR_INNER, () -> RatlantisArmorModel.create(LayerDefinitions.INNER_ARMOR_DEFORMATION));
 	}
 
-	@SubscribeEvent
-	public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-		event.registerEntityRenderer(RatsEntityRegistry.RAT.get(), RatRenderer::new);
-		event.registerEntityRenderer(RatsEntityRegistry.TAMED_RAT.get(), TamedRatRenderer::new);
-		event.registerEntityRenderer(RatsEntityRegistry.PIED_PIPER.get(), PiedPiperRenderer::new);
-		event.registerEntityRenderer(RatsEntityRegistry.THROWN_BLOCK.get(), ThrownBlockRenderer::new);
-		event.registerEntityRenderer(RatsEntityRegistry.PLAGUE_DOCTOR.get(), PlagueDoctorRenderer::new);
-		event.registerEntityRenderer(RatsEntityRegistry.PURIFYING_LIQUID.get(), ThrownItemRenderer::new);
-		event.registerEntityRenderer(RatsEntityRegistry.BLACK_DEATH.get(), BlackDeathRenderer::new);
-		event.registerEntityRenderer(RatsEntityRegistry.PLAGUE_CLOUD.get(), context -> new RatlateanSpiritRenderer<>(context, true));
-		event.registerEntityRenderer(RatsEntityRegistry.PLAGUE_BEAST.get(), PlagueBeastRenderer::new);
-		event.registerEntityRenderer(RatsEntityRegistry.PLAGUE_SHOT.get(), PlagueShotRenderer::new);
-		event.registerEntityRenderer(RatsEntityRegistry.RAT_CAPTURE_NET.get(), ThrownItemRenderer::new);
-		event.registerEntityRenderer(RatsEntityRegistry.RAT_DRAGON_FIRE.get(), NothingRenderer::new);
-		event.registerEntityRenderer(RatsEntityRegistry.RAT_ARROW.get(), RatArrowRenderer::new);
-		event.registerEntityRenderer(RatsEntityRegistry.RAT_MOUNT_GOLEM.get(), RatGolemMountRenderer::new);
-		event.registerEntityRenderer(RatsEntityRegistry.RAT_MOUNT_CHICKEN.get(), RatChickenMountRenderer::new);
-		event.registerEntityRenderer(RatsEntityRegistry.RAT_MOUNT_BEAST.get(), RatBeastMountRenderer::new);
-		event.registerEntityRenderer(RatsEntityRegistry.RAT_KING.get(), RatKingRenderer::new);
-		event.registerEntityRenderer(RatsEntityRegistry.RAT_SHOT.get(), RatShotRenderer::new);
-		event.registerEntityRenderer(RatsEntityRegistry.DEMON_RAT.get(), DemonRatRenderer::new);
-		event.registerEntityRenderer(RatsEntityRegistry.RAT_STRIDER_MOUNT.get(), RatStriderMountRenderer::new);
-		event.registerEntityRenderer(RatsEntityRegistry.SMALL_ARROW.get(), SmallArrowRenderer::new);
-
-		event.registerBlockEntityRenderer(RatsBlockEntityRegistry.RAT_HOLE.get(), RatHoleRenderer::new);
-		event.registerBlockEntityRenderer(RatsBlockEntityRegistry.RAT_TRAP.get(), RatTrapRenderer::new);
-		event.registerBlockEntityRenderer(RatsBlockEntityRegistry.AUTO_CURDLER.get(), AutoCurdlerRenderer::new);
-		event.registerBlockEntityRenderer(RatsBlockEntityRegistry.RAT_CAGE_DECORATED.get(), DecoratedRatCageRenderer::new);
-		event.registerBlockEntityRenderer(RatsBlockEntityRegistry.RAT_CAGE_BREEDING_LANTERN.get(), DecoratedRatCageRenderer::new);
-		event.registerBlockEntityRenderer(RatsBlockEntityRegistry.RAT_CAGE_WHEEL.get(), DecoratedRatCageRenderer::new);
-		event.registerBlockEntityRenderer(RatsBlockEntityRegistry.UPGRADE_COMBINER.get(), UpgradeCombinerRenderer::new);
-		event.registerBlockEntityRenderer(RatsBlockEntityRegistry.UPGRADE_SEPERATOR.get(), UpgradeSeparatorRenderer::new);
-		event.registerBlockEntityRenderer(RatsBlockEntityRegistry.TRASH_CAN.get(), TrashCanRenderer::new);
-
-
-		event.registerEntityRenderer(RatlantisEntityRegistry.DUTCHRAT.get(), DutchratRenderer::new);
-		event.registerEntityRenderer(RatlantisEntityRegistry.DUTCHRAT_SWORD.get(), DutchratSwordRenderer::new);
-		event.registerEntityRenderer(RatlantisEntityRegistry.RATFISH.get(), RatfishRenderer::new);
-		event.registerEntityRenderer(RatlantisEntityRegistry.RATTLING_GUN.get(), RattlingGunRenderer::new);
-		event.registerEntityRenderer(RatlantisEntityRegistry.RATTLING_GUN_BULLET.get(), RattlingGunBulletRenderer::new);
-		event.registerEntityRenderer(RatlantisEntityRegistry.RATLANTEAN_RATBOT.get(), RatlanteanRatbotRenderer::new);
-		event.registerEntityRenderer(RatlantisEntityRegistry.PIRAT.get(), PiratRenderer::new);
-		event.registerEntityRenderer(RatlantisEntityRegistry.RAT_MOUNT_AUTOMATON.get(), RatAutomatonMountRenderer::new);
-		event.registerEntityRenderer(RatlantisEntityRegistry.GHOST_PIRAT.get(), GhostPiratRenderer::new);
-		event.registerEntityRenderer(RatlantisEntityRegistry.RAT_BARON.get(), RatBaronRenderer::new);
-		event.registerEntityRenderer(RatlantisEntityRegistry.RAT_BARON_PLANE.get(), RatBaronPlaneRenderer::new);
-		event.registerEntityRenderer(RatlantisEntityRegistry.RAT_MOUNT_BIPLANE.get(), RatBiplaneMountRenderer::new);
-		event.registerEntityRenderer(RatlantisEntityRegistry.RAT_PROTECTOR.get(), RatProtectorRenderer::new);
-		event.registerEntityRenderer(RatlantisEntityRegistry.RATLANTIS_ARROW.get(), RatlantisArrowRenderer::new);
-		event.registerEntityRenderer(RatlantisEntityRegistry.RATLANTEAN_SPIRIT.get(), context -> new RatlateanSpiritRenderer<>(context, false));
-		event.registerEntityRenderer(RatlantisEntityRegistry.RATLANTEAN_FLAME.get(), ThrownItemRenderer::new);
-		event.registerEntityRenderer(RatlantisEntityRegistry.RATLANTEAN_AUTOMATON.get(), RatlanteanAutomatonRenderer::new);
-		event.registerEntityRenderer(RatlantisEntityRegistry.RATLANTEAN_AUTOMATON_BEAM.get(), GolemBeamRenderer::new);
-		event.registerEntityRenderer(RatlantisEntityRegistry.FERAL_RATLANTEAN.get(), FeralRatlanteanRenderer::new);
-		event.registerEntityRenderer(RatlantisEntityRegistry.NEO_RATLANTEAN.get(), NeoRatlanteanRenderer::new);
-		event.registerEntityRenderer(RatlantisEntityRegistry.LASER_BEAM.get(), LaserBeamRenderer::new);
-		event.registerEntityRenderer(RatlantisEntityRegistry.LASER_PORTAL.get(), LaserPortalRenderer::new);
-		event.registerEntityRenderer(RatlantisEntityRegistry.VIAL_OF_SENTIENCE.get(), ThrownItemRenderer::new);
-		event.registerEntityRenderer(RatlantisEntityRegistry.PIRAT_BOAT.get(), context -> new PiratBoatRenderer(context, new PiratBoatModel(context.bakeLayer(RatsModelLayers.PIRAT_BOAT))));
-		event.registerEntityRenderer(RatlantisEntityRegistry.CHEESE_CANNONBALL.get(), ThrownItemRenderer::new);
-		event.registerEntityRenderer(RatlantisEntityRegistry.BOAT.get(), context -> new PiratWoodBoatRenderer(context, false));
-		event.registerEntityRenderer(RatlantisEntityRegistry.CHEST_BOAT.get(), context -> new PiratWoodBoatRenderer(context, true));
-
-		event.registerBlockEntityRenderer(RatlantisBlockEntityRegistry.RATLANTIS_PORTAL.get(), RatlantisPortalRenderer::new);
-		event.registerBlockEntityRenderer(RatlantisBlockEntityRegistry.DUTCHRAT_BELL.get(), DutchratBellRenderer::new);
-		event.registerBlockEntityRenderer(RatlantisBlockEntityRegistry.AUTOMATON_HEAD.get(), RatlanteanAutomatonHeadRenderer::new);
-		event.registerBlockEntityRenderer(RatlantisBlockEntityRegistry.TOKEN.get(), RatlantisTokenRenderer::new);
-		event.registerBlockEntityRenderer(RatlantisBlockEntityRegistry.PIRAT_SIGN.get(), PiratSignRenderer::new);
-		event.registerBlockEntityRenderer(RatlantisBlockEntityRegistry.PIRAT_HANGING_SIGN.get(), PiratHangingSignRenderer::new);
-	}
-
-	@SubscribeEvent
-	public static void registerParticleFactories(RegisterParticleProvidersEvent event) {
-		event.registerSpriteSet(RatsParticleRegistry.BLACK_DEATH.get(), BlackDeathParticle.Provider::new);
-		event.registerSpriteSet(RatsParticleRegistry.DUTCHRAT_SMOKE.get(), DutchratSmokeParticle.Provider::new);
-		event.registerSpriteSet(RatsParticleRegistry.FLEA.get(), FleaParticle.Provider::new);
-		event.registerSpriteSet(RatsParticleRegistry.FLY.get(), FlyParticle.Provider::new);
-		event.registerSpriteSet(RatsParticleRegistry.LIGHTNING.get(), LightningParticle.Provider::new);
-		event.registerSpriteSet(RatsParticleRegistry.MILK_BUBBLE.get(), MilkBubbleParticle.Provider::new);
-		event.registerSpriteSet(RatsParticleRegistry.PIRAT_GHOST.get(), PiratGhostParticle.Provider::new);
-		event.registerSpriteSet(RatsParticleRegistry.RAT_GHOST.get(), RatGhostParticle.Provider::new);
-		event.registerSpriteSet(RatsParticleRegistry.RAT_KING_SMOKE.get(), RatKingSmokeParticle.Provider::new);
-		event.registerSpecial(RatsParticleRegistry.RUNNING_RAT.get(), new RunningRatParticle.Provider());
-		event.registerSpriteSet(RatsParticleRegistry.SALIVA.get(), SalivaParticle.Provider::new);
-		event.registerSpriteSet(RatsParticleRegistry.UPGRADE_COMBINER.get(), UpgradeCombinerParticle.Provider::new);
-	}
-
 	// 26.1: block color handlers register BlockTintSource lists per block.
 	@SubscribeEvent
 	public static void onBlockColors(RegisterColorHandlersEvent.BlockTintSources event) {
 		// 26.1: block tints multiply as full ARGB (QuadInstance.multiplyColor) — an alpha-less color
-		// like DyeColor.getFireworkColor() zeroes the quad alpha, turning translucent tubes invisible.
+		// like the firework tint zeroes the quad alpha, turning translucent tubes invisible.
 		event.register(java.util.List.of(new net.minecraft.client.color.block.BlockTintSource() {
 			@Override
 			public int color(net.minecraft.world.level.block.state.BlockState state) {
-				return net.minecraft.util.ARGB.opaque(DyeColor.WHITE.getFireworkColor());
+				return net.minecraft.util.ARGB.opaque(FireworkExplosion.defaultFireworkTint(DyeColor.WHITE));
 			}
 
 			@Override
@@ -288,7 +164,7 @@ public class ModClientEvents {
 				if (level != null && pos != null && level.getBlockEntity(pos) instanceof RatTubeBlockEntity tube) {
 					meta = tube.getColor();
 				}
-				return net.minecraft.util.ARGB.opaque(DyeColor.byId(meta).getFireworkColor());
+				return net.minecraft.util.ARGB.opaque(FireworkExplosion.defaultFireworkTint(DyeColor.byId(meta)));
 			}
 		}), RatsBlockRegistry.RAT_TUBE_COLOR.get());
 

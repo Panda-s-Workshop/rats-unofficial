@@ -2,6 +2,7 @@ package com.github.alexthe666.rats.server.inventory.slot;
 
 import com.github.alexthe666.rats.server.block.entity.RatCraftingTableBlockEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import com.github.alexthe666.rats.server.inventory.container.RatsItemStackHandler;
 import org.jetbrains.annotations.NotNull;
@@ -11,7 +12,7 @@ public class ImprovedSlotItemHandler extends RatsHandlerSlot {
 	private final boolean ghostSlot;
 
 	public ImprovedSlotItemHandler(RatCraftingTableBlockEntity table, RatsItemStackHandler itemHandler, int index, int xPosition, int yPosition, boolean ghostSlot) {
-		super(itemHandler, index, xPosition, yPosition);
+		super(itemHandler, index, xPosition, yPosition, ghostSlot ? Slot.Section.INPUT : Slot.Section.SECOND_INPUT);
 		this.table = table;
 		this.ghostSlot = ghostSlot;
 	}

@@ -36,7 +36,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class Pirat extends AbstractRat implements RangedAttackMob, Enemy {
 
-	private final RangedAttackGoal fireCannonballGoal = new RangedAttackGoal(this, 1.0D, 32, 70, 16.0F);
+	private final RangedAttackGoal fireCannonballGoal = new RangedAttackGoal(this, 1.0D, () -> 32, () -> 70, 16.0F);
 	private final MeleeAttackGoal meleeAttackGoal = new MeleeAttackGoal(this, 1.45D, false);
 	private int attackCooldown = 70;
 

@@ -8,7 +8,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -89,16 +89,16 @@ public class AutoCurdlerScreen extends AbstractContainerScreen<AutoCurdlerMenu> 
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
 
 		int i = (this.width - this.imageWidth) / 2;
 		int j = (this.height - this.imageHeight) / 2;
 
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, i, j, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, i, j, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 
 		int progress = this.curdler.getCookProgressionScaled();
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, i + 63, j + 35, 176, 0, progress + 1, 16, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, i + 63, j + 35, 176, 0, progress + 1, 16, 256, 256);
 
 		int tankWidth = 24;
 		int tankHeight = 63;
@@ -121,11 +121,13 @@ public class AutoCurdlerScreen extends AbstractContainerScreen<AutoCurdlerMenu> 
 			);
 		}
 
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, i + 29, j + 12, 0, 166, tankWidth, tankHeight, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, i + 29, j + 12, 0, 166, tankWidth, tankHeight, 256, 256);
 	}
 
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+	protected void extractLabels(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
 
 		if (this.isHovering(29, 15, 24, 58, mouseX, mouseY)) {
 

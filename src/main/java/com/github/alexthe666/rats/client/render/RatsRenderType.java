@@ -5,7 +5,7 @@ import com.github.alexthe666.rats.client.render.block.RatlantisPortalRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.Model;
 import net.minecraft.util.Util;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
@@ -40,7 +40,7 @@ public class RatsRenderType {
 	private static final TextureTransform RAINBOW_GLINT_TEXTURING = new TextureTransform("entity_glint_texturing", () -> rainbowMatrix(8L));
 
 	private static RenderType glintType(String name, Identifier texture, TextureTransform transform) {
-		RenderSetup setup = RenderSetup.builder(RenderPipelines.GLINT)
+		RenderSetup setup = RenderSetup.nonOitBuilder(RenderPipelines.GLINT)
 				.withTexture("Sampler0", texture)
 				.useLightmap()
 				.useOverlay()
@@ -64,7 +64,7 @@ public class RatsRenderType {
 	private static final RenderType RATLANTIS_PORTAL = Util.make(() -> {
 		// 1.21.1 used a bespoke two-texture portal shader; the vanilla end-portal pipeline provides the
 		// same layered effect in 26.1, fed with the Ratlantis portal textures.
-		RenderSetup setup = RenderSetup.builder(RenderPipelines.END_PORTAL)
+		RenderSetup setup = RenderSetup.nonOitBuilder(RenderPipelines.endPortal(new RenderPipelines.EndPortalParameters(false, false)))
 				.withTexture("Sampler0", RatlantisPortalRenderer.PORTAL_BG)
 				.withTexture("Sampler1", RatlantisPortalRenderer.PORTAL_FG)
 				.createRenderSetup();

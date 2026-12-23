@@ -4,6 +4,7 @@ import com.github.alexthe666.rats.server.block.entity.RatCraftingTableBlockEntit
 import com.google.common.collect.Lists;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -20,7 +21,7 @@ public class RatCraftingResultSlot extends RatsHandlerSlot {
 	private int amountCrafted;
 
 	public RatCraftingResultSlot(RatsItemStackHandler handler, Player player, RatCraftingTableBlockEntity te, int slotIndex, int xPosition, int yPosition) {
-		super(handler, slotIndex, xPosition, yPosition);
+		super(handler, slotIndex, xPosition, yPosition, Slot.Section.RESULT);
 		this.table = te;
 		this.player = player;
 	}

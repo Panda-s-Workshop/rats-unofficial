@@ -6,7 +6,6 @@ import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SmokeParticle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
 public class RatKingSmokeParticle extends SmokeParticle {
@@ -15,7 +14,7 @@ public class RatKingSmokeParticle extends SmokeParticle {
 	}
 
 	public float getQuadSize(float p_105642_) {
-		return this.quadSize * Mth.clamp(((float) this.age + p_105642_) / (float) this.lifetime * 32.0F, 0.0F, 1.5F);
+		return this.quadSize * Math.clamp(((float) this.age + p_105642_) / (float) this.lifetime * 32.0F, 0.0F, 1.5F);
 	}
 
 	public static class Provider implements ParticleProvider<SimpleParticleType> {

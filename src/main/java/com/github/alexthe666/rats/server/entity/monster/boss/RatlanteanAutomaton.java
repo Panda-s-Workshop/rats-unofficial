@@ -39,7 +39,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.minecraft.world.level.material.Fluid;
 import org.jetbrains.annotations.Nullable;
 
 public class RatlanteanAutomaton extends Monster implements IAnimatedEntity, RangedAttackMob {
@@ -160,8 +160,8 @@ public class RatlanteanAutomaton extends Monster implements IAnimatedEntity, Ran
 	}
 
 	@Override
-	public boolean canDrownInFluidType(FluidType type) {
-		return false;
+	public boolean canBreatheUnderFluid(Fluid fluid) {
+		return true;
 	}
 
 	@Override

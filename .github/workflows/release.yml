@@ -75,5 +75,5 @@ jobs:
           loaders: neoforge
           game-versions: ${{ steps.version.outputs.mc }}
           java: 25
-          # Citadel's 26.3 port is inside the jar, so nothing has to be installed next to it
+          # Citadel's port is inside the jar, so nothing has to be installed next to it
           dependencies: citadel(embedded)

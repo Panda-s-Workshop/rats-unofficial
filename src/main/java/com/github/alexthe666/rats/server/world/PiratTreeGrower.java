@@ -10,7 +10,6 @@ public final class PiratTreeGrower {
 	// 26.3: TreeGrower takes weighted lists of tree features (regular, mega, with flowers) plus the shortest tree.
 	// 26.1's secondary variants were all empty, so the 0.5 secondary chance never mattered.
 	public static final TreeGrower INSTANCE = new TreeGrower(
-			"rats:pirat",
 			WeightedList.of(RatlantisConfiguredFeatureRegistry.GHOST_PIRAT_TREE),
 			WeightedList.of(RatlantisConfiguredFeatureRegistry.LARGE_GHOST_PIRAT_TREE),
 			WeightedList.of(),

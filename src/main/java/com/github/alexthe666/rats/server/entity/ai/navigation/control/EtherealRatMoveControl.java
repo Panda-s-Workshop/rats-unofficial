@@ -22,7 +22,7 @@ public class EtherealRatMoveControl extends RatMoveControl {
 
 			double yAdd = this.wantedY - this.rat.getY();
 			if(d0 > this.rat.getBbWidth()){
-				this.rat.setDeltaMovement(this.rat.getDeltaMovement().add(0.0D, (double) this.rat.getSpeed() * Mth.clamp(yAdd, -1, 1) * 0.6F, 0.0D));
+				this.rat.setDeltaMovement(this.rat.getDeltaMovement().add(0.0D, (double) this.rat.getSpeed() * Math.clamp(yAdd, -1, 1) * 0.6F, 0.0D));
 				Vec3 vector3d1 = this.rat.getDeltaMovement();
 				this.rat.setYRot(-((float) Mth.atan2(vector3d1.x, vector3d1.z)) * Mth.RAD_TO_DEG);
 				this.rat.yBodyRot = this.rat.getYRot();

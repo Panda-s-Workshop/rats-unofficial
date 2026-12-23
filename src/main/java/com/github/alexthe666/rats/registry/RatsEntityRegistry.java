@@ -1,5 +1,6 @@
 package com.github.alexthe666.rats.registry;
 
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -58,7 +59,7 @@ public class RatsEntityRegistry {
 	private static <E extends Mob> DeferredHolder<EntityType<?>, EntityType<E>> registerEntity(String entityName, EntityType.Builder<E> builder, int baseEggColor, int overlayEggColor) {
 		Identifier nameLoc = Identifier.fromNamespaceAndPath(RatsMod.MODID, entityName);
 		DeferredHolder<EntityType<?>, EntityType<E>> ret = ENTITIES.register(entityName, () -> builder.build(ResourceKey.create(Registries.ENTITY_TYPE, nameLoc)));
-		RatsItemRegistry.ITEMS.register(entityName + "_spawn_egg", key -> new RatsSpawnEggItem(RatsRegistryHelper.withItemId(key, new Item.Properties()).spawnEgg(ret.get()), baseEggColor, overlayEggColor));
+		RatsItemRegistry.ITEMS.register(entityName + "_spawn_egg", key -> new RatsSpawnEggItem(RatsRegistryHelper.withItemId(key, new Item.Properties()).spawns(ret.get()).dispensed(DispenseBehaviorIds.SPAWN_EGG), baseEggColor, overlayEggColor));
 		return ret;
 	}
 

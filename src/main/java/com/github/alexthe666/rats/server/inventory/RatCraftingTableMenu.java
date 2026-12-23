@@ -45,12 +45,12 @@ public class RatCraftingTableMenu extends AbstractContainerMenu {
 		//inventory
 		for (int i = 0; i < 3; ++i) {
 			for (int j = 0; j < 9; ++j) {
-				this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 129 + i * 18));
+				this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 129 + i * 18, Slot.Section.INVENTORY));
 			}
 		}
 		//hotbar
 		for (int k = 0; k < 9; ++k) {
-			this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 187));
+			this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 187, Slot.Section.HOTBAR));
 		}
 		this.addDataSlots(data);
 	}

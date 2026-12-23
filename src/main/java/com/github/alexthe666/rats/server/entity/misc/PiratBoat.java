@@ -7,6 +7,7 @@ import com.github.alexthe666.rats.server.entity.ai.navigation.navigation.PiratNa
 import com.github.alexthe666.rats.server.entity.monster.Pirat;
 import com.github.alexthe666.rats.server.entity.projectile.CheeseCannonball;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -40,7 +41,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.minecraft.world.level.material.Fluid;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.network.syncher.SynchedEntityData;
 
@@ -103,7 +104,7 @@ public class PiratBoat extends Mob {
 	}
 
 	@Override
-	public void sinkInFluid(FluidType type) {
+	public void goDownInLiquid(Fluid fluid) {
 
 	}
 
@@ -195,7 +196,7 @@ public class PiratBoat extends Mob {
 	@Nullable
 	@Override
 	protected SoundEvent getHurtSound(DamageSource source) {
-		return SoundEvents.WOOD_BREAK;
+		return SoundEvents.WOOD.breakSound().map(Holder::value).orElse(null);
 	}
 
 	@Nullable

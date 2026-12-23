@@ -74,14 +74,14 @@ public record RatlantisRuinFeature(RatlantisRuinConfiguration config) implements
 
 		for (Identifier entry : shuffledList) {
 			if (random.nextFloat() < config.ruins().get(entry)) {
-				structuretemplate = structuretemplatemanager.getOrCreate(entry);
+				structuretemplate = structuretemplatemanager.getOrEmpty(entry);
 				chosenRuin = entry;
 				break;
 			}
 		}
 		if (structuretemplate == null) {
 			chosenRuin = config.defaultRuin();
-			structuretemplate = structuretemplatemanager.getOrCreate(chosenRuin);
+			structuretemplate = structuretemplatemanager.getOrEmpty(chosenRuin);
 		}
 
 		ChunkPos chunkpos = ChunkPos.containing(blockpos);

@@ -7,7 +7,6 @@ import com.github.alexthe666.rats.server.entity.rat.Rat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnPlacementTypes;
@@ -56,7 +55,7 @@ public class PlagueDoctorSpawner implements CustomSpawner {
 					this.spawnDelay = 24000;
 					if (level.getGameRules().get(GameRules.SPAWN_MOBS)) {
 						int i = this.spawnChance;
-						this.spawnChance = Mth.clamp(this.spawnChance + 25, 25, 75);
+						this.spawnChance = Math.clamp(this.spawnChance + 25, 25, 75);
 						data.setDoctorSpawnChance(this.spawnChance);
 						if (level.getRandom().nextInt(100) <= i && this.canSpawnDoctor(level)) {
 							this.spawnChance = 25;

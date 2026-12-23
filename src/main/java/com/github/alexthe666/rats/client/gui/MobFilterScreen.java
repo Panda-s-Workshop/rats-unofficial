@@ -19,7 +19,7 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -107,9 +107,11 @@ public class MobFilterScreen extends Screen {
 
 	// 26.1: Screen rendering is extraction-based (GuiGraphicsExtractor); render(GuiGraphics, ...) is gone.
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
 		//render background behind entity
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE_BACKDROP, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE_BACKDROP, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 		//render entity, scissor out everything around the backdrop
 		graphics.enableScissor(this.leftPos + 28, this.topPos + 23, this.leftPos + 28 + 90, this.topPos + 23 + 92);
 		LivingEntity entity = EntityRenderingUtil.fetchEntity(this.hoveredEntityName, Minecraft.getInstance().level);
@@ -119,28 +121,28 @@ public class MobFilterScreen extends Screen {
 		}
 		graphics.disableScissor();
 		//render normal GUI
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
-		super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+		super.extractRenderState(graphics);
 		//draw title
 		graphics.text(this.font, this.title, this.leftPos + 7, this.topPos + 7, 0xFF404040, false);
 		//draw whitelist/blacklist icon under checkbox
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos + 8, this.topPos + 35, this.isWhitelist ? 44 : 30, 125, 12, 14, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos + 8, this.topPos + 35, this.isWhitelist ? 44 : 30, 125, 12, 14, 256, 256);
 		//draw selected mob icon
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos + 8, this.topPos + 75, 58, 125, 12, 12, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos + 8, this.topPos + 75, 58, 125, 12, 12, 256, 256);
 		//search bar!
-		this.searchBar.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+		this.searchBar.extractRenderState(graphics);
 		//scrollbar!
 		int k = (int) (81.0F * this.scrollOffs);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos + SCROLL_X_START, this.topPos + SCROLL_Y_START + k, this.scrolling ? 12 : 0, 153, 12, 15, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos + SCROLL_X_START, this.topPos + SCROLL_Y_START + k, this.scrolling ? 12 : 0, 153, 12, 15, 256, 256);
 		//render entity names for selecting. Mob names that are too big will scroll across the area.
 		this.renderEntityNames(graphics, this.leftPos + 123, this.topPos + 26, this.startIndex + MAX_MOB_BUTTONS);
 
 		//show a tooltip with the entity's id and any selected tags if hovering over its name
 		if (this.isHovering(121, 24, 90, 90, mouseX, mouseY) && !this.filteredMobs.isEmpty()) {
 			int y = (mouseY - this.topPos - 26) / 18;
-			this.hoveredEntityName = Identifier.tryParse(this.filteredMobs.get(Mth.clamp(this.startIndex + y, 0, Math.max(0, this.filteredMobs.size() - 1))).getFirst());
+			this.hoveredEntityName = Identifier.tryParse(this.filteredMobs.get(Math.clamp(this.startIndex + y, 0, Math.max(0, this.filteredMobs.size() - 1))).getFirst());
 			if (hoveredEntityName != null && this.startIndex + y < this.filteredMobs.size()) {
-				graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos + 121, this.topPos + 26 + (y * 18), 0, 168, 90, 15, 256, 256);
+				graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos + 121, this.topPos + 26 + (y * 18), 0, 168, 90, 15, 256, 256);
 				List<FormattedCharSequence> tooltipParts = new ArrayList<>();
 				tooltipParts.add(Component.literal(this.hoveredEntityName.toString()).getVisualOrderText());
 				this.visibleTags.forEach(key -> {
@@ -203,7 +205,7 @@ public class MobFilterScreen extends Screen {
 			int i = this.topPos + SCROLL_Y_START;
 			int j = i + 96;
 			this.scrollOffs = ((float) event.y() - (float) i - 7.5F) / ((float) (j - i) - 15.0F);
-			this.scrollOffs = Mth.clamp(this.scrollOffs, 0.0F, 1.0F);
+			this.scrollOffs = Math.clamp(this.scrollOffs, 0.0F, 1.0F);
 			this.startIndex = (int) ((double) (this.scrollOffs * (float) this.getOffscreenRows()) + 0.5D);
 			return true;
 		} else {
@@ -217,7 +219,7 @@ public class MobFilterScreen extends Screen {
 		if (this.filteredMobs.size() > MAX_MOB_BUTTONS) {
 			int i = this.getOffscreenRows();
 			this.scrollOffs = (float) ((double) this.scrollOffs - direction / (double) i);
-			this.scrollOffs = Mth.clamp(this.scrollOffs, 0.0F, 1.0F);
+			this.scrollOffs = Math.clamp(this.scrollOffs, 0.0F, 1.0F);
 			this.startIndex = (int) ((double) (this.scrollOffs * (float) i) + 0.5D);
 		}
 
@@ -247,7 +249,7 @@ public class MobFilterScreen extends Screen {
 		for (int l = this.startIndex; l < Math.min(this.filteredMobs.size(), index); ++l) {
 			int selectedIndex = l - this.startIndex;
 			if (this.isHovering(121, 24 + selectedIndex * 18, 90, 15, mouseX, mouseY)) {
-				Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+				Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
 				if (this.selectedMobs.contains(this.filteredMobs.get(l).getFirst())) {
 					this.selectedMobs.remove(this.filteredMobs.get(l).getFirst());
 				} else {
@@ -372,8 +374,8 @@ public class MobFilterScreen extends Screen {
 		}
 
 		@Override
-		protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-			graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.getX(), this.getY(), this.isHovered() ? 14 : 0, this.selected ? 138 : 124, 14, 14, 256, 256);
+		protected void extractContents(GuiGraphicsExtractor graphics) {
+			graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.getX(), this.getY(), this.isHovered() ? 14 : 0, this.selected ? 138 : 124, 14, 14, 256, 256);
 		}
 
 		public interface OnPress {

@@ -19,7 +19,7 @@ public class PartyHatItem extends Item {
 	private static final int DEFAULT_COLOR = 0x25C9E7;
 
 	public PartyHatItem(Properties properties) {
-		super(properties.component(DataComponents.DYED_COLOR, new DyedItemColor(DEFAULT_COLOR)));
+		super(RatsBlockItem.wornOnHead(properties).component(DataComponents.DYED_COLOR, new DyedItemColor(DEFAULT_COLOR)));
 	}
 
 	public int getColor(ItemStack stack) {
@@ -32,13 +32,6 @@ public class PartyHatItem extends Item {
 		if (color == null || color.rgb() == DEFAULT_COLOR) {
 			tooltip.accept(Component.translatable("item.rats.party_hat.desc").withStyle(ChatFormatting.GRAY));
 		}
-	}
-
-	// 1.21: NeoForge IItemExtension.getEquipmentSlot(ItemStack) lets non-ArmorItem items declare a slot for
-	// auto-equip-on-shift-click. Mob.getEquipmentSlotForItem reads this, so PartyHat goes to the head slot.
-	@Override
-	public @Nullable EquipmentSlot getEquipmentSlot(ItemStack stack) {
-		return EquipmentSlot.HEAD;
 	}
 
 	@Override

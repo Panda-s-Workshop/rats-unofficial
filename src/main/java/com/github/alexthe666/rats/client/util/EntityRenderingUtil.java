@@ -6,7 +6,10 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
@@ -77,7 +80,22 @@ public class EntityRenderingUtil {
 			float xAngle = (float) Math.atan(mouseX / 40.0F);
 			float yAngle = (float) Math.atan(mouseY / 40.0F);
 			int half = scale * 2;
-			InventoryScreen.renderEntityInInventoryFollowsAngle(graphics, posX - half, posY - scale * 4, posX + half, posY, scale, 0.0F, xAngle, yAngle, entity);
+			EntityPortraitWidget.renderEntityInInventoryFollowsAngle(graphics, posX - half, posY - scale * 4, posX + half, posY, scale, 0.0F, xAngle, yAngle, extractPortraitState(entity));
 		}
+	}
+
+	// 26.4: the angle helper takes a render state now; built like vanilla's own (private) EntityPortraitWidget.extractRenderState.
+	private static EntityRenderState extractPortraitState(LivingEntity entity) {
+		EntityRenderer<? super LivingEntity, ?> renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity);
+		EntityRenderState state = renderer.createRenderState(entity, 1.0F);
+		state.shadowPieces.clear();
+		state.outlineColor = 0;
+		if (state instanceof LivingEntityRenderState living) {
+			living.boundingBoxWidth = living.boundingBoxWidth / living.scale;
+			living.boundingBoxHeight = living.boundingBoxHeight / living.scale;
+			living.eyeHeight = living.eyeHeight / living.scale;
+			living.scale = 1.0F;
+		}
+		return state;
 	}
 }

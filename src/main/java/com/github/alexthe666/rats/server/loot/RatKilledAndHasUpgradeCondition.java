@@ -9,9 +9,11 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import com.mojang.serialization.MapCodec;
+import org.jetbrains.annotations.Nullable;
 
 public record RatKilledAndHasUpgradeCondition(Item upgrade) implements LootItemCondition {
 
@@ -22,6 +24,17 @@ public record RatKilledAndHasUpgradeCondition(Item upgrade) implements LootItemC
 	@Override
 	public MapCodec<? extends LootItemCondition> codec() {
 		return RatsLootRegistry.KILLER_HAS_UPGRADE.get();
+	}
+
+	@Override
+	public void validate(ValidationContext context) {
+	}
+
+	// 26.4: null = not known before the loot table runs.
+	@Override
+	@Nullable
+	public Boolean constantValue(LootItemCondition.ConstantConditionEvaluationContext context) {
+		return null;
 	}
 
 	@Override

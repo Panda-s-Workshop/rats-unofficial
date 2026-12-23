@@ -78,6 +78,8 @@ public class RatlantisDimensionRegistry {
 				.set(EnvironmentAttributes.BED_RULE, BedRule.CAN_SLEEP_WHEN_DARK)
 				.set(EnvironmentAttributes.RESPAWN_ANCHOR_WORKS, false)
 				.set(EnvironmentAttributes.NETHER_PORTAL_SPAWNS_PIGLINS, false)
+				// 26.4: the dark disc under the horizon is no longer drawn in every sky; the overworld asks for it the same way.
+				.set(EnvironmentAttributes.HAS_SKY_OCCLUDER, true)
 				.set(EnvironmentAttributes.AMBIENT_SOUNDS, AmbientSounds.LEGACY_CAVE_SETTINGS)
 				.build();
 		return new DimensionType(
@@ -131,7 +133,6 @@ public class RatlantisDimensionRegistry {
 		);
 		return new NoiseGeneratorSettings(
 				NoiseSettings.create(0, 256),
-				Blocks.STONE.defaultBlockState(),
 				Blocks.WATER.defaultBlockState(),
 				new NoiseRouter(
 						DensityFunctions.shiftedNoise2d(densityfunction, densityfunction1, 0.25D, noises.getOrThrow(Noises.TEMPERATURE)), //temperature
@@ -143,7 +144,7 @@ public class RatlantisDimensionRegistry {
 						surfaceLevel, //chunk surface level
 						DensityFunctions.mul(
 								DensityFunctions.constant(0.64F),
-								DensityFunctions.interpolated(
+								DensityFunctions.linearUpscale(
 										DensityFunctions.blendDensity(
 												DensityFunctions.add(
 														DensityFunctions.constant(0.554375F),
@@ -229,6 +230,7 @@ public class RatlantisDimensionRegistry {
 	private static final MaterialCondition ON_CEILING = MaterialRules.stoneDepthCheck(0, false, CaveSurface.CEILING);
 	private static final MaterialCondition UNDER_FLOOR = MaterialRules.stoneDepthCheck(0, true, CaveSurface.FLOOR);
 
+	private static final MaterialRule STONE = makeStateRule(Blocks.STONE);
 	private static final MaterialRule BEDROCK = makeStateRule(Blocks.BEDROCK);
 	private static final MaterialRule DIRT = makeStateRule(Blocks.DIRT);
 	private static final MaterialRule GRASS_BLOCK = makeStateRule(Blocks.GRASS_BLOCK);
@@ -256,6 +258,8 @@ public class RatlantisDimensionRegistry {
 
 		builder.add(MaterialRules.ifTrue(MaterialRules.verticalGradient("bedrock_floor", VerticalAnchor.bottom(), VerticalAnchor.aboveBottom(5)), BEDROCK));
 		builder.add(overworldLike);
+		// 26.4: noise settings have no default block any more; whatever no rule above claims has to be placed here.
+		builder.add(STONE);
 		return MaterialRules.sequence(builder.build().toArray(MaterialRule[]::new));
 	}
 }

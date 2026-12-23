@@ -92,7 +92,7 @@ import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
@@ -617,8 +617,8 @@ public class TamedRat extends InventoryRat {
 	}
 
 	@Override
-	public boolean isPushedByFluid(FluidType type) {
-		return !RatUpgradeUtils.hasUpgrade(this, RatsItemRegistry.RAT_UPGRADE_QUARRY.get()) && !RatUpgradeUtils.hasUpgrade(this, RatsItemRegistry.RAT_UPGRADE_AQUATIC.get()) && super.isPushedByFluid(type);
+	public boolean isPushedByFluid(Fluid fluid) {
+		return !RatUpgradeUtils.hasUpgrade(this, RatsItemRegistry.RAT_UPGRADE_QUARRY.get()) && !RatUpgradeUtils.hasUpgrade(this, RatsItemRegistry.RAT_UPGRADE_AQUATIC.get()) && super.isPushedByFluid(fluid);
 	}
 
 	// 26.1: Entity#hurt is final; damage handling moved to hurtServer.
@@ -1127,9 +1127,9 @@ public class TamedRat extends InventoryRat {
 	}
 
 	@Override
-	protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
+	protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {
 		if (!this.hasFlightUpgrade()) {
-			super.checkFallDamage(y, onGround, state, pos);
+			super.checkFallDamage(onGround, state, pos);
 		}
 	}
 

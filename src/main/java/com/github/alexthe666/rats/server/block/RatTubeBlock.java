@@ -7,7 +7,6 @@ import com.github.alexthe666.rats.server.entity.rat.TamedRat;
 import com.github.alexthe666.rats.server.items.RatTubeItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
@@ -349,7 +348,7 @@ public class RatTubeBlock extends BaseEntityBlock {
 		if (level.getBlockEntity(pos) != null && level.getBlockEntity(pos) instanceof RatTubeBlockEntity tube) {
 			color = tube.getColor();
 		}
-		Item item = RatsItemRegistry.RAT_TUBES[Mth.clamp(color, 0, 15)].get();
+		Item item = RatsItemRegistry.RAT_TUBES[Math.clamp(color, 0, 15)].get();
 		return new ItemStack(item);
 	}
 

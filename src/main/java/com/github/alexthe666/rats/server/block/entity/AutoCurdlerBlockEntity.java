@@ -17,7 +17,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.WorldlyContainer;
@@ -33,7 +32,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
@@ -52,13 +51,13 @@ import net.minecraft.core.HolderLookup;
 public class AutoCurdlerBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, MenuProvider {
 	private static final int[] SLOTS_TOP = new int[]{0};
 	private static final int[] SLOTS_BOTTOM = new int[]{1};
-	public static final int TANK_CAPACITY = FluidType.BUCKET_VOLUME * 5;
+	public static final int TANK_CAPACITY = FluidInstance.BUCKET_VOLUME * 5;
 	// 26.1: migrated from the legacy FluidTank to the transfer-API handler so the tank can be
 	// exposed through Capabilities.Fluid.BLOCK (RatDepositGoal needs it to drain milkmaid rats).
 	private final FluidStacksResourceHandler tank = new FluidStacksResourceHandler(1, TANK_CAPACITY) {
 		@Override
 		public boolean isValid(int index, FluidResource resource) {
-			return resource.getFluid().isSame(NeoForgeMod.MILK.get());
+			return resource.getFluid() == NeoForgeMod.MILK.get();
 		}
 
 		@Override
@@ -111,7 +110,7 @@ public class AutoCurdlerBlockEntity extends BaseContainerBlockEntity implements 
 		}
 		// 26.3: the old FluidUtil.getFluidContained is gone; the transfer FluidUtil reads the item's fluid capability.
 		FluidStack fluidStack = FluidUtil.getFirstStackContained(stack);
-		return !fluidStack.isEmpty() && fluidStack.getFluid().isSame(NeoForgeMod.MILK.get());
+		return !fluidStack.isEmpty() && fluidStack.getFluid() == NeoForgeMod.MILK.get();
 	}
 
 	@Override
@@ -199,7 +198,7 @@ public class AutoCurdlerBlockEntity extends BaseContainerBlockEntity implements 
 	}
 
 	public boolean hasEnoughMilk() {
-		return this.getTankAmount() >= FluidType.BUCKET_VOLUME && this.isMilkFluid(this.getTankFluid());
+		return this.getTankAmount() >= FluidInstance.BUCKET_VOLUME && this.isMilkFluid(this.getTankFluid());
 	}
 
 	public static void tick(Level level, BlockPos pos, BlockState state, AutoCurdlerBlockEntity te) {
@@ -218,7 +217,7 @@ public class AutoCurdlerBlockEntity extends BaseContainerBlockEntity implements 
 					te.cookTime = 0;
 				}
 			} else if (!te.hasEnoughMilk() && te.cookTime > 0) {
-				te.cookTime = Mth.clamp(te.cookTime - 2, 0, te.totalCookTime);
+				te.cookTime = Math.clamp(te.cookTime - 2, 0, te.totalCookTime);
 			}
 			if (isMilk(te.getItem(0))) {
 				// 26.3: IFluidHandlerItem is gone. The item's fluid handler works on a one-slot copy of the input
@@ -255,7 +254,7 @@ public class AutoCurdlerBlockEntity extends BaseContainerBlockEntity implements 
 				this.setItem(1, toAdd.copy());
 			}
 			try (Transaction tx = Transaction.openRoot()) {
-				this.tank.extract(this.tank.getResource(0), FluidType.BUCKET_VOLUME, tx);
+				this.tank.extract(this.tank.getResource(0), FluidInstance.BUCKET_VOLUME, tx);
 				tx.commit();
 			}
 			level.playSound(null, this.getBlockPos(), RatsSoundRegistry.CHEESE_MADE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -271,7 +270,7 @@ public class AutoCurdlerBlockEntity extends BaseContainerBlockEntity implements 
 	}
 
 	public boolean canMakeCheese() {
-		if (this.getTankAmount() < FluidType.BUCKET_VOLUME) {
+		if (this.getTankAmount() < FluidInstance.BUCKET_VOLUME) {
 			return false;
 		} else {
 			ItemStack itemstack = new ItemStack(RatsBlockRegistry.BLOCK_OF_CHEESE.get());

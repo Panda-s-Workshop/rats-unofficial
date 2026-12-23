@@ -7,7 +7,7 @@ import net.minecraft.world.item.ItemStack;
 
 public class GhostItemSlot extends Slot {
 	public GhostItemSlot(Container inventory, int id, int x, int y) {
-		super(inventory, id, x, y);
+		super(inventory, id, x, y, Slot.Section.CONTAINER);
 	}
 
 	@Override

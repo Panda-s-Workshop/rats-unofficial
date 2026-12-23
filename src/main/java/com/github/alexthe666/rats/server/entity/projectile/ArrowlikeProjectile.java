@@ -191,7 +191,7 @@ public abstract class ArrowlikeProjectile extends Projectile {
 		super.onHitEntity(result);
 		Entity entity = result.getEntity();
 		float f = (float) this.getDeltaMovement().length();
-		int i = Mth.ceil(Mth.clamp((double) f * this.getBaseDamage(), 0.0D, 2.147483647E9D));
+		int i = Mth.ceil(Math.clamp((double) f * this.getBaseDamage(), 0.0D, 2.147483647E9D));
 
 		Entity entity1 = this.getOwner();
 		DamageSource damagesource;

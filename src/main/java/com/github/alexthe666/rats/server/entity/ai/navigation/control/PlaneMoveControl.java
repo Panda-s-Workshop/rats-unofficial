@@ -18,7 +18,8 @@ public class PlaneMoveControl<T extends Mob & Plane> extends MoveControl {
 
 	public static float approach(float number, float max, float min) {
 		min = Math.abs(min);
-		return number < max ? Mth.clamp(number + min, number, max) : Mth.clamp(number - min, max, number);
+		// 26.4: Mth.clamp is gone and Math.clamp throws on NaN bounds; this is the same step toward max.
+		return number < max ? Math.min(number + min, max) : Math.max(number - min, max);
 	}
 
 	public static float approachDegrees(float number, float max, float min) {

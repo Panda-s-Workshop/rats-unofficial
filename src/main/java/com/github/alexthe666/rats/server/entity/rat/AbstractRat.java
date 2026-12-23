@@ -1,5 +1,6 @@
 package com.github.alexthe666.rats.server.entity.rat;
 
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.github.alexthe666.citadel.animation.Animation;
@@ -289,7 +290,7 @@ public abstract class AbstractRat extends TamableAnimal implements IAnimatedEnti
 				p = ParticleTypes.HEART;
 			}
 			if (type == 5) {
-				p = ParticleTypes.ITEM_SNOWBALL;
+				p = new ItemParticleOption(ParticleTypes.ITEM, Items.SNOWBALL);
 			}
 			for (int i = 0; i < 9; ++i) {
 				double d0 = this.getRandom().nextGaussian() * 0.02D;

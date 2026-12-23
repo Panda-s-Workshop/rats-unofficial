@@ -28,8 +28,8 @@ public class RatsVillagerRegistry {
 	// removed VillagerTradesEvent registrations in ForgeEvents).
 	public static final DeferredHolder<VillagerProfession, VillagerProfession> PET_SHOP_OWNER = PROFESSIONS.register("pet_shop_owner", () -> new VillagerProfession(
 			Component.translatable("entity.minecraft.villager.rats.pet_shop_owner"),
-			(poiType) -> RatConfig.villagePetShops && poiType.is(TRASH_CAN.getKey()),
-			(poiType) -> RatConfig.villagePetShops && poiType.is(TRASH_CAN.getKey()),
+			(poiType) -> RatConfig.villagePetShops && poiType.is(TRASH_CAN.key()),
+			(poiType) -> RatConfig.villagePetShops && poiType.is(TRASH_CAN.key()),
 			ImmutableSet.of(),
 			ImmutableSet.of(),
 			RatsSoundRegistry.TRASH_CAN.get(),

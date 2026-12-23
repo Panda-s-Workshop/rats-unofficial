@@ -168,7 +168,7 @@ public class RatBaronPlane extends Mob implements Plane, AdjustsRatTail {
 			float planeDist = (float) ((Math.abs(this.getDeltaMovement().x()) + Math.abs(this.getDeltaMovement().z())) * 6F);
 			this.incrementPlanePitch((float) (ydist) * 10);
 
-			this.setPlanePitch(Mth.clamp(this.getPlanePitch(), -60, 40));
+			this.setPlanePitch(Math.clamp(this.getPlanePitch(), -60, 40));
 			float plateau = 2;
 			if (this.getPlanePitch() > plateau) {
 				//down

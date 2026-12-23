@@ -62,7 +62,7 @@ public class PlagueShot extends ArrowlikeProjectile {
 	protected void onHitEntity(EntityHitResult result) {
 		super.onHitEntity(result);
 		if (result.getEntity() instanceof LivingEntity living) {
-			if (this.getOwner() == null || !living.is(this.getOwner())) {
+			if (this.getOwner() == null || living != this.getOwner()) {
 				living.addEffect(new MobEffectInstance(RatsEffectRegistry.PLAGUE, 1200));
 			}
 		}

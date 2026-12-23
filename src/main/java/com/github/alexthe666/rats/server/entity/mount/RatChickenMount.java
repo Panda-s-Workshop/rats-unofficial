@@ -4,10 +4,10 @@ import com.github.alexthe666.citadel.client.model.AdvancedModelBox;
 import com.github.alexthe666.rats.registry.RatsItemRegistry;
 import com.github.alexthe666.rats.server.entity.rat.AbstractRat;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -18,6 +18,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import java.util.Optional;
+import org.jetbrains.annotations.Nullable;
 
 public class RatChickenMount extends RatMountBase {
 
@@ -50,7 +52,7 @@ public class RatChickenMount extends RatMountBase {
 		this.oFlap = this.wingRotation;
 		this.oFlapSpeed = this.destPos;
 		this.destPos = (float) ((double) this.destPos + (double) (this.onGround() ? -1 : 4) * 0.3D);
-		this.destPos = Mth.clamp(this.destPos, 0.0F, 1.0F);
+		this.destPos = Math.clamp(this.destPos, 0.0F, 1.0F);
 		if (!this.onGround() && this.wingRotDelta < 1.0F) {
 			this.wingRotDelta = 1.0F;
 		}
@@ -69,20 +71,26 @@ public class RatChickenMount extends RatMountBase {
 		return SoundEvents.CHICKEN_SOUNDS.get(ChickenSoundVariants.SoundSet.CLASSIC).adultSounds();
 	}
 
+	// 26.4: every entry of a sound set is optional now.
+	@Nullable
+	private static SoundEvent soundOrNull(Optional<Holder<SoundEvent>> sound) {
+		return sound.map(Holder::value).orElse(null);
+	}
+
 	protected SoundEvent getAmbientSound() {
-		return chickenSounds().ambientSound().value();
+		return soundOrNull(chickenSounds().ambientSound());
 	}
 
 	protected SoundEvent getHurtSound(DamageSource damageSourceIn) {
-		return chickenSounds().hurtSound().value();
+		return soundOrNull(chickenSounds().hurtSound());
 	}
 
 	protected SoundEvent getDeathSound() {
-		return chickenSounds().deathSound().value();
+		return soundOrNull(chickenSounds().deathSound());
 	}
 
 	protected void playStepSound(BlockPos pos, BlockState state) {
-		this.playSound(SoundEvents.CHICKEN_STEP.value(), 0.15F, 1.0F);
+		chickenSounds().stepSound().ifPresent(sound -> this.playSound(sound.value(), 0.15F, 1.0F));
 	}
 
 	@Override

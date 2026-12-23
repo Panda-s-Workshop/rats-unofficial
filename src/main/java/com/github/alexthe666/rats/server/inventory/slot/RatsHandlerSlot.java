@@ -17,8 +17,8 @@ public class RatsHandlerSlot extends Slot {
 	private final RatsItemStackHandler itemHandler;
 	private final int index;
 
-	public RatsHandlerSlot(RatsItemStackHandler itemHandler, int index, int xPosition, int yPosition) {
-		super(EMPTY_INVENTORY, index, xPosition, yPosition);
+	public RatsHandlerSlot(RatsItemStackHandler itemHandler, int index, int xPosition, int yPosition, Slot.Section section) {
+		super(EMPTY_INVENTORY, index, xPosition, yPosition, section);
 		this.itemHandler = itemHandler;
 		this.index = index;
 	}

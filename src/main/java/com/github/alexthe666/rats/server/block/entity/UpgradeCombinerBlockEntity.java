@@ -290,7 +290,7 @@ public class UpgradeCombinerBlockEntity extends BaseContainerBlockEntity impleme
 				te.cookTime = 0;
 			}
 		} else if (!te.isBurning() && te.cookTime > 0) {
-			te.cookTime = Mth.clamp(te.cookTime - 2, 0, te.totalCookTime);
+			te.cookTime = Math.clamp(te.cookTime - 2, 0, te.totalCookTime);
 		}
 	}
 
