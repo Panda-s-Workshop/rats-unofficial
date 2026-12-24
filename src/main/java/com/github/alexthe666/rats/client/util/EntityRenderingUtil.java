@@ -26,6 +26,8 @@ import java.util.Set;
 public class EntityRenderingUtil {
 	private static final Map<Identifier, Entity> ENTITY_MAP = new HashMap<>();
 	private static final Set<Identifier> IGNORED_ENTITIES = new HashSet<>();
+	/** Preview entities never join the level, and rendering one without an id crashes. Negative ids can't match a real entity. */
+	private static int nextPreviewId = -1;
 
 	@Nullable
 	public static LivingEntity fetchEntity(@Nullable Identifier entityName, @Nullable Level level) {
@@ -38,7 +40,11 @@ public class EntityRenderingUtil {
 				} else {
 					entity = ENTITY_MAP.computeIfAbsent(entityName, t -> {
 						EntityType<?> cached = BuiltInRegistries.ENTITY_TYPE.getValue(t);
-						return cached == null ? null : cached.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
+						Entity preview = cached == null ? null : cached.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
+						if (preview != null) {
+							preview.setId(nextPreviewId--);
+						}
+						return preview;
 					});
 				}
 				if (entity instanceof LivingEntity living) {

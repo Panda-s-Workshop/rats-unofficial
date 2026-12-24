@@ -72,6 +72,8 @@ jobs:
           version-type: ${{ steps.version.outputs.type }}
           changelog: |
             Unofficial port of Rats to Minecraft ${{ steps.version.outputs.mc }}, made with the help of AI. Not made or supported by the Rats team; report problems at https://github.com/Panda-s-Workshop/rats-unofficial/issues.
+
+            Fixed: the game crashed when the mob filter showed a mob. Nothing else changed since 9.0.0-unofficial.1.
           loaders: neoforge
           game-versions: ${{ steps.version.outputs.mc }}
           java: 25
