@@ -72,6 +72,17 @@ jobs:
           version-type: ${{ steps.version.outputs.type }}
           changelog: |
             Unofficial port of Rats to Minecraft ${{ steps.version.outputs.mc }}, made with the help of AI. Not made or supported by the Rats team; report problems at https://github.com/Panda-s-Workshop/rats-unofficial/issues.
+
+            Same content as the 26.3 port. This is a beta: back up your world first. Needs Minecraft 26.4.1 and NeoForge 26.4.1.5-beta or newer. Citadel is inside the jar.
+
+            Changed:
+            - Opening the mob filter no longer crashes the game.
+            - Dispensers put party hats and Ratlantean Automaton heads on whoever stands in front of them.
+            - The gilded rat flute can be repaired with tangled rat tails.
+
+            Not tested: boss fights, travel through the Ratlantis portal, servers with several players, how some projectiles look in flight, and Minecraft 26.4 (only 26.4.1).
+
+            Known: the Ratlantean Automaton head has no inventory icon, and the Ratlantis portal item's icon can be blank.
           loaders: neoforge
           game-versions: ${{ steps.version.outputs.mc }}
           java: 25

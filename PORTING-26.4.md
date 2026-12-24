@@ -55,4 +55,12 @@ Nothing was removed or stubbed out.
   - The mod's entities can be summoned and tick. Every loot table rolls; the three ores were mined with a pickaxe.
   - A tamed rat is the same after a server restart.
 - A 26.3 world with three tamed rats opens in 26.4.1, and the rats keep their orders, items, colour and health.
+- `./gradlew runPortShots` in a client: the entities, every block and item, the mod's screens, party hats, the plague
+  hearts, the Synesthesia shader and Ratlantis, looked at as screenshots.
+
+Not checked: the creative combined upgrade's screen (it shares the whitelist upgrade's, which was seen), how the plague shot, the laser and automaton beams and the Rattling Gun's bullets look in flight, boss fights,
+portal travel, a server with several players, and Citadel's own book screens and player effects.
+
+Known and the same in 26.3: the Ratlantean Automaton head has no inventory icon, and the Ratlantis portal item's icon can be
+blank.
 

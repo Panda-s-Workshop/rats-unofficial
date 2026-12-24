@@ -33,6 +33,7 @@ Minecraft 1.20.1. This port brings it to **Minecraft 26.3 and 26.4.1 on NeoForge
 - The Cheese Staff's and radius staff's in-world overlays don't draw.
 - About 35 items that used to glow (ratbow essences, vials, upgrade cores) draw without their glow.
 - Ratlantis has no day and night fog tint.
+- The Ratlantean Automaton head has no inventory icon, and the Ratlantis portal item's icon can be blank.
 - JEI and Jade support isn't ported yet.
 
 ## Made with AI
